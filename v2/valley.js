@@ -81,6 +81,15 @@
   };
 
 
+  /* ───── 返回按钮：原来是圆圈里一个小三角，换成拾字岛那样的胶囊按钮（箭头 + "返回"） ───── */
+  const BACK_SVG = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M14.5 5 L7.5 12 L14.5 19" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const prettyBack = root => root.querySelectorAll('button.round:not([data-pretty])').forEach(b => {
+    if (b.textContent.trim() !== '◂') return;
+    b.dataset.pretty = '1'; b.classList.add('v-back'); b.setAttribute('aria-label', '返回'); b.innerHTML = BACK_SVG + '<span>返回</span>';
+  });
+  const stageEl = document.getElementById('stage');
+  if (stageEl) new MutationObserver(() => { prettyBack(stageEl); requestAnimationFrame(() => prettyBack(stageEl)); }).observe(stageEl, { childList: true });
+
   /* ───── 选小伙伴、起名字 ───── */
   App.screens.pick = function (arg) {
     const S = App.S, next = (arg && arg.next) || 'map';

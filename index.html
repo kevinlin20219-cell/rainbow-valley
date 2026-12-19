@@ -2026,6 +2026,15 @@ body:has(#stage .v-far){background:linear-gradient(#c9e6fb 0,#d6effb 48%,#b9e3b4
 body:has(#stage .v-pick){background:#ffd9e4}
 .hp-name::placeholder{color:#d9b3c2}
 
+/* 返回按钮：照拾字岛，白色胶囊、玫红箭头和字、底下一道粉色厚边 */
+.round.v-back{width:auto;height:54px;border-radius:999px;padding:0 20px 0 10px;display:inline-flex;align-items:center;gap:2px;
+  font-size:21px;font-weight:900;color:#c0476c;letter-spacing:1px;background:linear-gradient(#fff,#fff4f8);
+  box-shadow:0 0 0 3px #ffe1ea,0 4px 0 #f3c2d2,0 8px 16px rgba(150,70,100,.18)}
+.round.v-back svg{flex:none;margin-top:1px}
+.round.v-back:hover{background:linear-gradient(#fff,#ffeaf1)}
+.round.v-back:active{transform:translateY(3px);box-shadow:0 0 0 3px #ffe1ea,0 1px 0 #f3c2d2}
+body.turned .round.v-back{height:64px;font-size:25px}
+
 </style>
 </head>
 <body>
@@ -7977,6 +7986,15 @@ if (typeof App !== 'undefined') (function () {
     App.stage.append(el);
   };
 
+
+  /* ───── 返回按钮：原来是圆圈里一个小三角，换成拾字岛那样的胶囊按钮（箭头 + "返回"） ───── */
+  const BACK_SVG = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M14.5 5 L7.5 12 L14.5 19" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const prettyBack = root => root.querySelectorAll('button.round:not([data-pretty])').forEach(b => {
+    if (b.textContent.trim() !== '◂') return;
+    b.dataset.pretty = '1'; b.classList.add('v-back'); b.setAttribute('aria-label', '返回'); b.innerHTML = BACK_SVG + '<span>返回</span>';
+  });
+  const stageEl = document.getElementById('stage');
+  if (stageEl) new MutationObserver(() => { prettyBack(stageEl); requestAnimationFrame(() => prettyBack(stageEl)); }).observe(stageEl, { childList: true });
 
   /* ───── 选小伙伴、起名字 ───── */
   App.screens.pick = function (arg) {
