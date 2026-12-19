@@ -45,7 +45,7 @@
   const hearts = id => Rules.heartsOf(App.S.fr[id].p);
   const here = id => App.S.colors >= RES[id].from;
   const pretty = () => App.S.decor.reduce((a, d) => a + (DECOR.find(x => x.id === d.id) || { p: 0 }).p, 0);
-  const heartRow = (n, max) => { let s = ''; for (let i = 0; i < (max || 5); i++) s += '<span class="hrt' + (i < n ? ' on' : '') + '">♥</span>'; return s; };
+  const heartRow = (n, max) => { let s = ''; for (let i = 0; i < (max || 5); i++) s += '<span class="hrt v-hrt' + (i < n ? ' on' : '') + '">♥</span>'; return s; };
   const veilOff = () => App.stage.querySelectorAll('.veil').forEach(v => v.remove());
   /* 自己的弹窗：标题、内容、几个按钮（不会多出一个“好的”） */
   function modal(title, content, btns, cls) {
@@ -129,7 +129,60 @@
   let decorOn = false, decorPick = 'tulip', fresh = null;      // fresh：刚回来的那段彩虹，要播一次动画
 
   function house(x, y, o) { return houseRaw(x, y, o).replace(/(<svg[^>]*>)([\s\S]*)(<\/svg>)/, (m, a, b, c) => a + (window.Ink ? Ink(b, 2.2) : b) + c); }
+  /* 三种不同的房子：面包房（条纹雨棚 + 橱窗 + 烟囱）、自己的家（圆顶花边屋）、手作屋（小塔楼 + 彩旗） */
+  function houseKind(o) {
+    const win = o.lit ? '#fff3b0' : '#cfe6f5', sh = '<ellipse cx="92" cy="152" rx="86" ry="8" fill="rgba(60,90,70,.22)"/>';
+    const smoke = o.lit ? '<g class="smoke"><circle cx="136" cy="6" r="7" fill="#fff" opacity=".8"/><circle cx="144" cy="-4" r="5" fill="#fff" opacity=".6"/></g>' : '';
+    const signAt = (dx, dy) => '<g transform="translate(' + dx + ' ' + dy + ')"><circle cx="90" cy="54" r="16" fill="#fff"/>' + o.sign + '</g>';
+    if (o.kind === 'bake') {
+      const awd = [[], []];      // 雨棚条纹合成两条路径（粉、白），少占元素
+      for (let i = 0; i < 8; i++) { const x = 14 + i * 19; awd[i % 2].push('M' + x + ' 70 h19 v15 a9.5 9.5 0 0 1 -19 0z'); }
+      const aw = '<path d="' + awd[0].join('') + '" fill="#ff8fab" class="ni"/><path d="' + awd[1].join('') + '" fill="#fff" class="ni"/>';
+      return sh + '<path d="M126 54 V18 H122 a2 2 0 0 1 -2 -2 v-5 a2 2 0 0 1 2 -2 h24 a2 2 0 0 1 2 2 v5 a2 2 0 0 1 -2 2 H142 V54z" fill="#d98a6a"/>' + smoke +
+        '<rect x="16" y="58" width="148" height="92" rx="8" fill="' + o.wall + '"/>' +
+        '<path d="M6 62 L28 24 H152 L174 62 Q174 68 168 68 H12 Q6 68 6 62z" fill="#c58457"/><path d="M20 46 H160 M28 34 H152" stroke="#a8693f" stroke-width="2.4" class="ni"/><path d="M34 30 H96" stroke="#fff" stroke-width="3" opacity=".3" class="ni"/>' +
+        aw +
+        '<rect x="24" y="100" width="66" height="40" rx="6" fill="' + win + '" stroke="#fff" stroke-width="4"/>' +
+        '<path d="M32 132 Q32 120 42 120 Q52 120 52 132z" fill="#f6c177"/><path d="M38 124 l4 -2 M44 124 l4 -2" stroke="#d99a4e" stroke-width="1.6" class="ni"/><path d="M58 132 Q58 116 72 116 Q86 116 82 132z" fill="#f2b05e"/><rect x="60" y="130" width="24" height="4" rx="2" fill="#e8d3bd" class="ni"/>' +
+        '<path d="M106 150 V106 a8 8 0 0 1 8 -8 h22 a8 8 0 0 1 8 8 V150z" fill="' + o.door + '"/><rect x="114" y="106" width="22" height="16" rx="5" fill="' + win + '"/><circle cx="138" cy="130" r="3" fill="#fff"/>' +
+        '<rect x="100" y="146" width="50" height="6" rx="3" fill="#e8d3bd"/><path d="M152 150 l2 -12 h12 l2 12z" fill="#e8946a"/><circle cx="160" cy="134" r="5" fill="#7fd08f"/><circle cx="160" cy="130" r="3" fill="#ff8fab" class="ni"/>' +
+        signAt(0, -12);
+    }
+    if (o.kind === 'home') {
+      let scd = '';
+      for (let x = 22; x <= 158; x += 17) scd += 'M' + (x - 8.5) + ' 80 a8.5 8.5 0 1 0 17 0 a8.5 8.5 0 1 0 -17 0z';
+      const sc = '<path d="' + scd + '" fill="' + o.roof2 + '"/>';
+      return sh + '<rect x="30" y="70" width="120" height="80" rx="16" fill="' + o.wall + '"/>' +
+        '<path d="M12 82 Q16 28 90 12 Q164 28 168 82z" fill="' + o.roof2 + '"/>' + sc + '<path d="M26 76 Q32 36 90 22 Q148 36 154 76z" fill="' + o.roof + '"/><path d="M40 62 Q48 38 84 28" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".35" class="ni"/>' +
+        signAt(0, -2) +
+        [52, 128].map(cx => '<circle cx="' + cx + '" cy="110" r="14" fill="' + win + '" stroke="#fff" stroke-width="4"/><path d="M' + cx + ' 97 V123 M' + (cx - 13) + ' 110 H' + (cx + 13) + '" stroke="#fff" stroke-width="3" class="ni"/>' +
+          '<rect x="' + (cx - 16) + '" y="126" width="32" height="7" rx="3" fill="' + o.roof2 + '"/>').join('') +
+        '<path d="' + [52, 128].map(cx => 'M' + (cx - 12) + ' 125 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0z M' + (cx + 4) + ' 125 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0z').join('') + '" fill="#ff8fab" class="ni"/>' +
+        '<path d="' + [52, 128].map(cx => 'M' + (cx - 4) + ' 124 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0z').join('') + '" fill="#ffd166" class="ni"/>' +
+        '<path d="M74 150 V118 a16 16 0 0 1 32 0 V150z" fill="' + o.door + '"/><path d="M96 130 c-2.6 -1.8 -3 -3 -3 -3.8 a1.5 1.5 0 0 1 3 -.5 a1.5 1.5 0 0 1 3 .5 c0 .8 -.4 2 -3 3.8z" fill="#fff" class="ni"/>' +
+        '<path d="' + [4, 152].map(fx => 'M' + fx + ' 135 h24 v3 h-24z' + [0, 8, 16].map(k => 'M' + (fx + 3 + k) + ' 150 V130 l3 -4 l3 4 V150z').join('')).join('') + '" fill="#fff"/>';
+    }
+    if (o.kind === 'craft') {
+      const cols = ['#ff8fab', '#ffd166', '#7fd08f', '#7ab6ff', '#c9a0f0', '#ff9f6b'];
+      let bun = '<path d="M26 92 Q72 106 118 92" stroke="#6b4650" stroke-width="1.4" fill="none" class="ni"/>';
+      const bd = ['', ''];          // 彩旗两色交替，合成两条路径
+      for (let i = 0; i < 6; i++) { const t = (i + .5) / 6, x = 26 + 92 * t, y = 92 + 14 * 4 * t * (1 - t) * .5 + 2; bd[i % 2] += 'M' + (x - 6).toFixed(1) + ' ' + y.toFixed(1) + ' L' + (x + 6).toFixed(1) + ' ' + y.toFixed(1) + ' L' + x.toFixed(1) + ' ' + (y + 11).toFixed(1) + 'z'; }
+      bun += '<path d="' + bd[0] + '" fill="' + cols[0] + '"/><path d="' + bd[1] + '" fill="' + cols[1] + '"/>';
+      return sh + '<rect x="116" y="42" width="44" height="108" rx="8" fill="#e8dcff"/><circle cx="138" cy="74" r="10" fill="' + win + '" stroke="#fff" stroke-width="3.5"/>' +
+        '<rect x="128" y="100" width="20" height="26" rx="10" fill="' + win + '" stroke="#fff" stroke-width="3.5"/>' +
+        '<path d="M110 48 L138 6 L166 48 Q138 56 110 48z" fill="' + o.roof2 + '"/><path d="M138 6 V-4" stroke="#6b4650" stroke-width="2" class="ni"/><path d="M138 -4 L152 0 L138 5z" fill="#ffd166"/>' +
+        '<rect x="20" y="74" width="104" height="76" rx="8" fill="' + o.wall + '"/>' +
+        '<path d="M8 82 L72 26 L136 82 Q134 90 124 86 L72 42 L20 86 Q10 90 8 82z" fill="' + o.roof2 + '"/><path d="M22 80 L72 36 L122 80z" fill="' + o.roof + '"/><path d="M36 70 L72 38 L82 46 L48 76z" fill="#fff" opacity=".22" class="ni"/>' +
+        signAt(-18, 6) + bun +
+        '<path d="M30 146 V118 a16 16 0 0 1 32 0 V146z" fill="' + win + '" stroke="#fff" stroke-width="4"/><path d="M46 104 V146 M30 124 H62" stroke="#fff" stroke-width="3" class="ni"/>' +
+        '<rect x="78" y="106" width="32" height="44" rx="8" fill="' + o.door + '"/><circle cx="102" cy="128" r="3" fill="#fff"/><path d="M84 116 h20" stroke="#fff" stroke-width="2" opacity=".6" class="ni"/>' +
+        '<circle cx="18" cy="140" r="9" fill="#ff8fab"/><path d="M11 136 q7 -4 14 2 M10 142 q8 -3 15 3" stroke="#fff" stroke-width="1.6" fill="none" class="ni"/>';
+    }
+    return null;
+  }
   function houseRaw(x, y, o) {
+    const k = o.kind && houseKind(o);
+    if (k) return '<div class="v-house' + (o.grey ? ' grey' : '') + '" style="left:' + (x - 90) + 'px;top:' + (y - 156) + 'px"><svg width="180" height="160" viewBox="0 0 180 160" style="overflow:visible">' + k + '</svg></div>';
     return '<div class="v-house' + (o.grey ? ' grey' : '') + '" style="left:' + (x - 90) + 'px;top:' + (y - 156) + 'px"><svg width="180" height="160" viewBox="0 0 180 160">' +
       '<ellipse cx="96" cy="152" rx="84" ry="8" fill="rgba(60,90,70,.22)"/>' +
       (o.chimney ? '<rect x="124" y="22" width="18" height="34" rx="4" fill="' + o.roof2 + '"/>' + (o.lit ? '<g class="smoke"><circle cx="133" cy="12" r="7" fill="#fff" opacity=".8"/><circle cx="140" cy="0" r="5" fill="#fff" opacity=".6"/></g>' : '') : '') +
@@ -236,9 +289,9 @@
       '<div class="v-far' + (S.colors >= 3 ? ' open' : '') + '">' + (S.colors >= 3 ? '' : '<div class="tag lock" style="left:950px;top:540px">🔒 花园</div><div class="tag lock" style="left:946px;top:650px">🔒 舞台</div>') + '</div>' +
       (S.colors >= 3 ? '<svg class="v-bridge ok" width="170" height="70" viewBox="0 0 170 70"><path d="M8 56 Q85 14 162 56" fill="none" stroke="#b9794c" stroke-width="22" stroke-linecap="round"/><path d="M8 56 Q85 14 162 56" fill="none" stroke="#e8b88a" stroke-width="12" stroke-linecap="round" stroke-dasharray="10 6"/><path d="M8 40 Q85 -2 162 40" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>'
         : '<svg class="v-bridge" width="120" height="60" viewBox="0 0 120 60"><path d="M6 44 Q30 22 46 30 M114 44 Q92 22 78 32" fill="none" stroke="#b9794c" stroke-width="14" stroke-linecap="round"/><path d="M14 20 L30 52 M30 20 L14 52" stroke="#ff8a6b" stroke-width="6" stroke-linecap="round"/></svg>') +
-      house(150, 334, { wall: '#fff1dc', roof: '#ff8fab', roof2: '#f06a8f', door: '#c98a5a', sign: SIGN.bread, chimney: 1, grey: hearts('bear') < 1, lit: hearts('bear') >= 1 }) +
-      house(430, 356, { wall: '#fff', roof: '#ffc2d4', roof2: '#ff9dba', door: '#ff8fab', sign: SIGN.home, lit: 1 }) +
-      house(662, 344, { wall: '#f3ecff', roof: '#c8a8ff', roof2: '#a783ee', door: '#8e6fd8', sign: SIGN.craft, grey: !here('fox') || hearts('fox') < 1, lit: here('fox') && hearts('fox') >= 1 }) +
+      house(150, 334, { wall: '#fff1dc', roof: '#ff8fab', roof2: '#f06a8f', door: '#c98a5a', sign: SIGN.bread, kind: 'bake', chimney: 1, grey: hearts('bear') < 1, lit: hearts('bear') >= 1 }) +
+      house(430, 356, { wall: '#fff', roof: '#ffc2d4', roof2: '#ff9dba', door: '#ff8fab', sign: SIGN.home, kind: 'home', lit: 1 }) +
+      house(662, 344, { wall: '#f3ecff', roof: '#c8a8ff', roof2: '#a783ee', door: '#8e6fd8', sign: SIGN.craft, kind: 'craft', grey: !here('fox') || hearts('fox') < 1, lit: here('fox') && hearts('fox') >= 1 }) +
       '<div class="v-market' + (here('pig') ? '' : ' grey') + '" style="left:44px;top:500px">' + Art.tent(150) + '</div>';
     el.append(h('div', { class: 'rays' }));
     [0, 1, 2].forEach(i => el.append(h('div', { class: 'v-fly2', style: 'left:' + (180 + i * 270) + 'px;top:' + (430 + (i * 83) % 150) + 'px;animation-delay:' + (-i * 3.1) + 's' }, h('i'), h('i'))));
