@@ -2035,6 +2035,33 @@ body:has(#stage .v-pick){background:#ffd9e4}
 .round.v-back:active{transform:translateY(3px);box-shadow:0 0 0 3px #ffe1ea,0 1px 0 #f3c2d2}
 body.turned .round.v-back{height:64px;font-size:25px}
 
+/* ── 美术评审第七轮 ── */
+/* 地图：天空和草地接出舞台两边；风景在边上 40px 里淡进草地，不再有硬接缝（手机转屏时跟着一起转） */
+#stage:has(.v-map),#stage .screen.v-map{overflow:visible}
+.v-map .v-sky{left:-900px;right:-900px;width:auto;top:-700px;height:1030px;background:linear-gradient(#bfe6ff 0,#bfe6ff 68%,#e6f4ff 83%,#fff4f8 100%)}
+.v-gext{position:absolute;left:-900px;right:-900px;top:300px;bottom:-700px;background:linear-gradient(#d4f2cf 0,#b3e3b8 420px,#a9db98 100%)}
+.v-gext.far{background:linear-gradient(#d9f3d2 0,#b7e6bb 420px,#a9db98 100%)}
+.v-map .v-land svg{position:relative;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 44px,#000 980px,transparent 1024px),linear-gradient(#000 676px,transparent 720px);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0,#000 44px,#000 980px,transparent 1024px),linear-gradient(#000 676px,transparent 720px);mask-composite:intersect}
+.v-map:not(.v-farbank) .v-far{width:auto;right:-900px;background:linear-gradient(90deg,rgba(225,222,230,0),rgba(225,222,230,.78) 58px)}
+body:has(#stage .v-map){background:#b3e3b8}
+/* 手机上任务卡变大，小摊牌子挪到小摊上方 */
+body.turned .v-stalltag{top:520px!important;left:500px!important}
+/* 左上角头像：角上一个"换"字，看得出能点 */
+.v-top .me .av{position:relative}
+.me-swap{position:absolute;right:-6px;bottom:-4px;width:24px;height:24px;border-radius:50%;background:linear-gradient(#ff9fb8,#e85d8a);color:#fff;font:900 13px/24px inherit;font-family:inherit;font-style:normal;text-align:center;border:2px solid #fff;box-shadow:0 2px 4px rgba(107,70,80,.25)}
+/* 选小伙伴：名字小牌、彩旗、返回 */
+.hp-chips{display:flex;gap:8px;justify-content:center;margin-top:10px}
+.hp-chip{border:2px solid #f3b6c8;background:#fff;color:#a8465f;border-radius:999px;padding:5px 14px;font:800 19px/1.2 inherit;font-family:inherit;cursor:pointer}
+.hp-chip.on{background:linear-gradient(#ff9fb8,#e85d8a);border-color:#e85d8a;color:#fff}
+.hp-chip:active{transform:translateY(2px)}
+.hp-flagwrap{position:absolute;left:120px;top:196px;z-index:1;pointer-events:none}
+.hp-back{position:absolute;left:20px;top:20px;z-index:5}
+.hp-in span{font-size:20px}
+body.turned .hp-q{font-size:30px}
+body.turned .hp-in span{font-size:26px}
+body.turned .hp-name{font-size:30px;padding:12px 16px;width:220px}
+body.turned .hp-chip{font-size:26px;padding:8px 18px}
+
 </style>
 </head>
 <body>
@@ -5036,7 +5063,7 @@ window.V = {
       '<circle cx="' + f[0] + '" cy="' + f[1] + '" r="6" fill="' + f[2] + '" stroke="rgba(90,67,80,.18)" stroke-width="1"/><circle cx="' + f[0] + '" cy="' + f[1] + '" r="2.2" fill="#ffb347"/>').join(''),
     beret: '<ellipse cx="55" cy="51" rx="27" ry="12" fill="#e85d8a" transform="rotate(-10 55 51)"/><ellipse cx="48" cy="46" rx="12" ry="4" fill="#fff" opacity=".3" transform="rotate(-14 48 46)"/><path d="M55 39 q3 -7 7 -5" stroke="#c44a76" stroke-width="3" fill="none" stroke-linecap="round"/>',
     straw: '<ellipse cx="60" cy="56" rx="41" ry="9" fill="#f3d08a" stroke="#dcb463" stroke-width="1.5"/><path d="M38 56 q0 -26 22 -26 q22 0 22 26 q-22 6 -44 0z" fill="#f8e0a6" stroke="#dcb463" stroke-width="1.2"/><path d="M38.500 51 q21.500 7 43 0" stroke="#ff8fab" stroke-width="5" fill="none"/>',
-    chef: '<circle cx="47" cy="37" r="11" fill="#fff" stroke="#e6d9df" stroke-width="1.5"/><circle cx="73" cy="37" r="11" fill="#fff" stroke="#e6d9df" stroke-width="1.5"/><circle cx="60" cy="31" r="13" fill="#fff" stroke="#e6d9df" stroke-width="1.5"/><path d="M44 40 h32 v14 q-16 5 -32 0z" fill="#fff" stroke="#e6d9df" stroke-width="1.5"/><path d="M47 37 h26" stroke="#fff" stroke-width="10"/>',
+    chef: window.HERO_SP ? '<circle cx="47" cy="37" r="11" fill="#6b4650" stroke="#6b4650" stroke-width="4.4" stroke-linejoin="round" class="ni"/><circle cx="73" cy="37" r="11" fill="#6b4650" stroke="#6b4650" stroke-width="4.4" stroke-linejoin="round" class="ni"/><circle cx="60" cy="31" r="13" fill="#6b4650" stroke="#6b4650" stroke-width="4.4" stroke-linejoin="round" class="ni"/><path d="M44 40 h32 v14 q-16 5 -32 0z" fill="#6b4650" stroke="#6b4650" stroke-width="4.4" stroke-linejoin="round" class="ni"/><circle cx="47" cy="37" r="11" fill="#fff" class="ni"/><circle cx="73" cy="37" r="11" fill="#fff" class="ni"/><circle cx="60" cy="31" r="13" fill="#fff" class="ni"/><path d="M44 40 h32 v14 q-16 5 -32 0z" fill="#fff" class="ni"/><path class="ni" d="M50 47 v6 M60 47.5 v7 M70 47 v6" stroke="#eadfe4" stroke-width="1.6" stroke-linecap="round"/><ellipse class="ni" cx="54" cy="27" rx="6" ry="3.5" fill="#fff" opacity=".9"/><path class="ni" d="M45 44 q15 4 30 0" stroke="#efe4ea" stroke-width="2" fill="none"/>' : '<circle cx="47" cy="37" r="11" fill="#fff" stroke="#e6d9df" stroke-width="1.5"/><circle cx="73" cy="37" r="11" fill="#fff" stroke="#e6d9df" stroke-width="1.5"/><circle cx="60" cy="31" r="13" fill="#fff" stroke="#e6d9df" stroke-width="1.5"/><path d="M44 40 h32 v14 q-16 5 -32 0z" fill="#fff" stroke="#e6d9df" stroke-width="1.5"/><path d="M47 37 h26" stroke="#fff" stroke-width="10"/>',
     crown: '<path d="M44 56 l2 -19 l8 10 l6 -14 l6 14 l8 -10 l2 19 q-16 5 -32 0z" fill="#ffd15e" stroke="#e0a82e" stroke-width="1.5" stroke-linejoin="round"/><circle cx="60" cy="49" r="3" fill="#ff6f9c"/><circle cx="50" cy="51" r="2.2" fill="#8fd6f0"/><circle cx="70" cy="51" r="2.2" fill="#8fd6f0"/><circle cx="60" cy="33" r="2.5" fill="#fff"/>'
   };
   const SHIRT = 'M33 129 q27 -16 54 0 q4 12 -2 22 q-25 12 -50 0 q-6 -10 -2 -22z';
@@ -5049,7 +5076,11 @@ window.V = {
     sailor: () => '<path d="' + SHIRT + '" fill="#fff" stroke="#e6ecf5" stroke-width="1"/><path d="M33 146 q27 10 54 0 l5 9 q-32 13 -64 0z" fill="#5a8fd8"/><path d="M42 122 q18 5 36 0 l-18 17z" fill="#5a8fd8"/><path d="M46 124 l14 12 l14 -12" stroke="#fff" stroke-width="1.6" fill="none"/><path d="M60 137 l-5 9 h10z" fill="#ff6b6b"/>',
     dress: () => '<path d="M41 124 q19 -8 38 0 l13 30 q-32 14 -64 0z" fill="#ff9fb8"/><path d="M28 154 q32 14 64 0 l-3 -7 q-29 12 -58 0z" fill="#fff"/><path d="M39 135 q21 8 42 0" stroke="#e85d8a" stroke-width="4" fill="none" stroke-linecap="round"/>' +
       '<path d="M60 139 l-6 -4 v8z M60 139 l6 -4 v8z" fill="#e85d8a"/><path d="M48 121 q12 8 24 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>',
-    tutu: () => '<path d="M40 124 q20 -8 40 0 v20 q-20 8 -40 0z" fill="#b79cf0"/><ellipse cx="60" cy="149" rx="39" ry="9" fill="#efe6ff"/><ellipse cx="60" cy="146" rx="34" ry="7.5" fill="#dccbfa"/><ellipse cx="60" cy="143" rx="27" ry="6" fill="#c9b3f5"/>' +
+    tutu: () => '<path d="M40 124 q20 -8 40 0 v20 q-20 8 -40 0z" fill="#b79cf0"/>' + (window.HERO_SP
+      ? '<ellipse class="ni" cx="60" cy="149" rx="39" ry="9" fill="#6b4650" stroke="#6b4650" stroke-width="4.2"/><ellipse class="ni" cx="60" cy="146" rx="34" ry="7.5" fill="#6b4650" stroke="#6b4650" stroke-width="4.2"/>' +
+        '<ellipse class="ni" cx="60" cy="149" rx="39" ry="9" fill="#efe6ff"/><ellipse class="ni" cx="60" cy="146" rx="34" ry="7.5" fill="#dccbfa"/><ellipse class="ni" cx="60" cy="143" rx="27" ry="6" fill="#c9b3f5"/>' +
+        '<path class="ni" d="M27 148 q4 4 8 0 q4 4 8 0 q4 4 8 0 q4 4 8 0 q4 4 8 0 q4 4 8 0 q4 4 8 0 q4 4 8 0 q4 4 8 0" stroke="#fff" stroke-width="1.6" fill="none" opacity=".8"/>'
+      : '<ellipse cx="60" cy="149" rx="39" ry="9" fill="#efe6ff"/><ellipse cx="60" cy="146" rx="34" ry="7.5" fill="#dccbfa"/><ellipse cx="60" cy="143" rx="27" ry="6" fill="#c9b3f5"/>') +
       '<circle cx="50" cy="131" r="1.6" fill="#fff"/><circle cx="60" cy="134" r="1.6" fill="#fff"/><circle cx="70" cy="131" r="1.6" fill="#fff"/>'
   };
   /* 配饰分三处画：back 在身体后面，mid 在衣服外面，front 在脸前面；头像里只画 front */
@@ -5078,8 +5109,8 @@ window.V = {
         '<ellipse cx="60" cy="136" rx="29" ry="27" fill="' + FUR + '"/>' +
         dress(bow) + (acc.over ? '' : acc.mid || '') +
         '<ellipse cx="31" cy="134" rx="8" ry="11" fill="' + (sp ? sp.arm : '#ffb1ca') + '" transform="rotate(18 31 134)"/><ellipse cx="89" cy="134" rx="8" ry="11" fill="' + (sp ? sp.arm : '#ffb1ca') + '" transform="rotate(-18 89 134)"/>' + (acc.arm || '') : '') +
-      '<ellipse cx="60" cy="88" rx="41" ry="36" fill="' + FUR + '"/>' + (sp ? sp.top || '' : '') +
-      '<ellipse cx="44" cy="70" rx="16" ry="9" fill="#fff" opacity=".35" transform="rotate(-24 44 70)"/>' +
+      '<ellipse cx="60" cy="88" rx="41" ry="36" fill="' + FUR + '"/>' +
+      '<ellipse cx="44" cy="70" rx="16" ry="9" fill="#fff" opacity=".35" transform="rotate(-24 44 70)"/>' + (sp ? sp.top || '' : '') +
       '<ellipse cx="35" cy="98" rx="9" ry="6" fill="#ff6f9c" opacity=".5"/><ellipse cx="85" cy="98" rx="9" ry="6" fill="#ff6f9c" opacity=".5"/>' +
       '<g class="eyes"><circle cx="46" cy="87" r="6" fill="#5a4350"/><circle cx="74" cy="87" r="6" fill="#5a4350"/>' +
       '<circle cx="48" cy="84.5" r="2.2" fill="#fff"/><circle cx="76" cy="84.5" r="2.2" fill="#fff"/></g>' +
@@ -8013,10 +8044,19 @@ if (typeof App !== 'undefined') (function () {
     const go = () => {
       S.hero = sp; S.heroName = clean(inp.value) || '派派'; S.heroOk = true; syncName(); App.save(); sfx.good(); App.go(next);
     };
-    el.append(h('div', { class: 'hp-curtain l' }), h('div', { class: 'hp-curtain r' }), h('div', { class: 'hp-lights' }),
+    const NAMES = ['派派', '糖糖', '豆豆', '团团', '星星', '果果'];
+    const chips = h('div', { class: 'hp-chips' }, ...NAMES.map(n => h('button', { class: 'hp-chip', 'data-name': n, onclick: () => { inp.value = n === '派派' ? '' : n; inp.placeholder = '派派'; sfx.pop(); mark(); } }, n)));
+    const mark = () => chips.querySelectorAll('.hp-chip').forEach(c => c.classList.toggle('on', (clean(inp.value) || '派派') === c.dataset.name));
+    inp.addEventListener('input', mark);
+    const FLAGS = ['#ff8fab', '#ffd97d', '#8fd6a6', '#9cc9ff', '#c9b3f5'];
+    const flags = '<svg class="hp-flags" width="784" height="70" viewBox="0 0 784 70" aria-hidden="true"><path d="M0 8 Q392 46 784 8" fill="none" stroke="#c9a0b0" stroke-width="2"/>' +
+      Array.from({ length: 17 }, (_, i) => { const x = 22 + i * 46, y = 8 + 38 * (1 - Math.pow((x - 392) / 392, 2)) * 0.97; return '<path d="M' + (x - 14) + ' ' + y.toFixed(1) + ' L' + (x + 14) + ' ' + y.toFixed(1) + ' L' + x + ' ' + (y + 30).toFixed(1) + 'z" fill="' + FLAGS[i % 5] + '" stroke="#6b4650" stroke-width="2" stroke-linejoin="round"/>'; }).join('') + '</svg>';
+    el.append(h('div', { class: 'hp-curtain l' }), h('div', { class: 'hp-curtain r' }), h('div', { class: 'hp-lights' }), h('div', { class: 'hp-flagwrap', html: flags }),
       h('div', { class: 'hp-top' }, h('div', { class: 'hp-q' }, '选一个小伙伴，陪你去彩虹谷'),
-        h('div', { class: 'hp-in' }, h('span', {}, '给它起个名字'), inp, h('button', { class: 'btn primary hp-go', 'data-pick-go': '1', onclick: go }, '出发 ▸'))),
+        h('div', { class: 'hp-in' }, h('span', {}, '给它起个名字'), inp, h('button', { class: 'btn primary hp-go', 'data-pick-go': '1', onclick: go }, '出发 ▸')), chips),
       row);
+    if (S.heroOk && next === 'map') el.append(h('button', { class: 'round hp-back', onclick: () => App.go('map') }, '◂'));
+    mark();
     paint();
     App.stage.append(el);
   };
@@ -8113,7 +8153,7 @@ if (typeof App !== 'undefined') (function () {
     el.innerHTML = far ? farScene(S) :
       '<div class="v-sky"></div><div class="v-sun"></div>' + rainbow(S.colors) +
       '<div class="v-cloud" style="top:60px;animation-duration:70s"></div><div class="v-cloud s" style="top:130px;animation-duration:95s;animation-delay:-40s"></div><div class="v-cloud s" style="top:30px;animation-duration:120s;animation-delay:-80s"></div>' +
-      '<div class="v-land" style="filter:grayscale(' + dull.toFixed(2) + ')"><svg width="1024" height="720" viewBox="0 0 1024 720">' +
+      '<div class="v-land" style="filter:grayscale(' + dull.toFixed(2) + ')"><div class="v-gext"></div><svg width="1024" height="720" viewBox="0 0 1024 720">' +
       '<defs><linearGradient id="vg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d4f2cf"/><stop offset="1" stop-color="#b3e3b8"/></linearGradient>' +
       '<linearGradient id="vg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c5ecc6"/><stop offset="1" stop-color="#a4dcb0"/></linearGradient>' +
       '<linearGradient id="vriver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a8e0fb"/><stop offset="1" stop-color="#79c6ee"/></linearGradient></defs>' +
@@ -8205,7 +8245,7 @@ if (typeof App !== 'undefined') (function () {
         if (!stallOpen) { toast('🔒 和猪大叔交上朋友，就会有自己的小摊'); return; }
         walk('stall', () => App.go('stall'));
       } }, stallOpen && S.stallDay !== S.day ? h('span', { class: 'mark' }, '🪙') : null));
-      land.append(h('div', { class: 'tag' + (stallOpen ? '' : ' lock'), style: 'left:492px;top:664px' }, stallOpen ? me() + '的小摊' : '🔒 小摊'));
+      land.append(h('div', { class: 'tag v-stalltag' + (stallOpen ? '' : ' lock'), style: 'left:492px;top:664px' }, stallOpen ? me() + '的小摊' : '🔒 小摊'));
       land.append(h('button', { class: 'v-park', 'data-park': '1', style: 'left:626px;top:520px', html: Art.wheel(120), onclick: () => walk('park', openPark) }));
       land.append(h('div', { class: 'tag', style: 'left:686px;top:664px' }, '星星游乐场'));
     }
@@ -8213,7 +8253,7 @@ if (typeof App !== 'undefined') (function () {
     /* 顶栏和按钮 */
     const act1 = S.colors < 3, dots = COLORS.map((c, i) => '<i class="' + (i >= 3 && act1 ? 'later' : '') + '" style="background:' + (i < S.colors ? c : '#e6e0ea') + '"></i>').join('');
     el.append(h('div', { class: 'hud' },
-      h('div', { class: 'me', 'data-me': '1', title: '换小伙伴、改名字', onclick: () => App.go('pick', { next: 'map' }) }, h('div', { class: 'av', html: bunny({ w: 46, body: false }) }), h('div', {}, h('div', { class: 'nm' }, far ? '河对岸' : '彩虹谷'), h('div', { class: 'v-day' }, '☀️ 第 ' + S.day + ' 天'))),
+      h('div', { class: 'me', 'data-me': '1', title: '换小伙伴、改名字', onclick: () => App.go('pick', { next: 'map' }) }, h('div', { class: 'av', html: bunny({ w: 46, body: false }) }, h('i', { class: 'me-swap' }, '换')), h('div', {}, h('div', { class: 'nm' }, far ? '河对岸' : '彩虹谷'), h('div', { class: 'v-day' }, '☀️ 第 ' + S.day + ' 天'))),
       h('div', { style: 'display:flex;gap:10px' }, h('div', { class: 'pill', 'data-coins': '1', title: '金币' }, '🪙 ' + S.coins), h('div', { class: 'pill v-bow', title: '找回的颜色', html: dots + '<b>' + (act1 ? '第一幕 ' + S.colors + '/3' : S.colors < 7 ? '第二幕 ' + (S.colors - 3) + '/4' : '彩虹 7/7') + '</b>' }),
         h('div', { class: 'pill', title: '山谷的漂亮值：越高，小摊来的客人越多' }, '🌷 ' + pretty()))));
     if (!decorOn) {
@@ -8542,7 +8582,7 @@ if (typeof App !== 'undefined') (function () {
     const trees = [[860, 262, 'pine'], [944, 300, 'round'], [196, 236, 'round'], [404, 236, 'pine'], [960, 560, 'pine'], [30, 600, 'round']];
     return '<div class="v-sky"></div><div class="v-sun"></div>' + rainbow(S.colors) +
       '<div class="v-cloud" style="top:50px;animation-duration:80s"></div><div class="v-cloud s" style="top:120px;animation-duration:110s;animation-delay:-50s"></div>' +
-      '<div class="v-land"><svg width="1024" height="720" viewBox="0 0 1024 720"><defs><linearGradient id="fg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9f3d2"/><stop offset="1" stop-color="#b7e6bb"/></linearGradient>' +
+      '<div class="v-land"><div class="v-gext far"></div><svg width="1024" height="720" viewBox="0 0 1024 720"><defs><linearGradient id="fg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9f3d2"/><stop offset="1" stop-color="#b7e6bb"/></linearGradient>' +
       '<linearGradient id="friver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a8e0fb"/><stop offset="1" stop-color="#79c6ee"/></linearGradient></defs>' +
       '<ellipse cx="760" cy="300" rx="380" ry="100" fill="#d3ecdf"/><ellipse cx="300" cy="320" rx="360" ry="100" fill="#cdeccb"/><rect x="0" y="300" width="1024" height="420" fill="url(#fg1)"/>' +
       '<path d="M40 250 Q90 400 50 520 T90 730" fill="none" stroke="#6b4650" stroke-width="109" stroke-linecap="round"/><path d="M40 250 Q90 400 50 520 T90 730" fill="none" stroke="#fdf3d8" stroke-width="104" stroke-linecap="round"/><path d="M40 250 Q90 400 50 520 T90 730" fill="none" stroke="url(#friver)" stroke-width="80" stroke-linecap="round"/>' +

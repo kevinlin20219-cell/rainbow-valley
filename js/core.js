@@ -171,7 +171,7 @@
       '<circle cx="' + f[0] + '" cy="' + f[1] + '" r="6" fill="' + f[2] + '" stroke="rgba(90,67,80,.18)" stroke-width="1"/><circle cx="' + f[0] + '" cy="' + f[1] + '" r="2.2" fill="#ffb347"/>').join(''),
     beret: '<ellipse cx="55" cy="51" rx="27" ry="12" fill="#e85d8a" transform="rotate(-10 55 51)"/><ellipse cx="48" cy="46" rx="12" ry="4" fill="#fff" opacity=".3" transform="rotate(-14 48 46)"/><path d="M55 39 q3 -7 7 -5" stroke="#c44a76" stroke-width="3" fill="none" stroke-linecap="round"/>',
     straw: '<ellipse cx="60" cy="56" rx="41" ry="9" fill="#f3d08a" stroke="#dcb463" stroke-width="1.5"/><path d="M38 56 q0 -26 22 -26 q22 0 22 26 q-22 6 -44 0z" fill="#f8e0a6" stroke="#dcb463" stroke-width="1.2"/><path d="M38.500 51 q21.500 7 43 0" stroke="#ff8fab" stroke-width="5" fill="none"/>',
-    chef: '<circle cx="47" cy="37" r="11" fill="#fff" stroke="#e6d9df" stroke-width="1.5"/><circle cx="73" cy="37" r="11" fill="#fff" stroke="#e6d9df" stroke-width="1.5"/><circle cx="60" cy="31" r="13" fill="#fff" stroke="#e6d9df" stroke-width="1.5"/><path d="M44 40 h32 v14 q-16 5 -32 0z" fill="#fff" stroke="#e6d9df" stroke-width="1.5"/><path d="M47 37 h26" stroke="#fff" stroke-width="10"/>',
+    chef: window.HERO_SP ? '<circle cx="47" cy="37" r="11" fill="#6b4650" stroke="#6b4650" stroke-width="4.4" stroke-linejoin="round" class="ni"/><circle cx="73" cy="37" r="11" fill="#6b4650" stroke="#6b4650" stroke-width="4.4" stroke-linejoin="round" class="ni"/><circle cx="60" cy="31" r="13" fill="#6b4650" stroke="#6b4650" stroke-width="4.4" stroke-linejoin="round" class="ni"/><path d="M44 40 h32 v14 q-16 5 -32 0z" fill="#6b4650" stroke="#6b4650" stroke-width="4.4" stroke-linejoin="round" class="ni"/><circle cx="47" cy="37" r="11" fill="#fff" class="ni"/><circle cx="73" cy="37" r="11" fill="#fff" class="ni"/><circle cx="60" cy="31" r="13" fill="#fff" class="ni"/><path d="M44 40 h32 v14 q-16 5 -32 0z" fill="#fff" class="ni"/><path class="ni" d="M50 47 v6 M60 47.5 v7 M70 47 v6" stroke="#eadfe4" stroke-width="1.6" stroke-linecap="round"/><ellipse class="ni" cx="54" cy="27" rx="6" ry="3.5" fill="#fff" opacity=".9"/><path class="ni" d="M45 44 q15 4 30 0" stroke="#efe4ea" stroke-width="2" fill="none"/>' : '<circle cx="47" cy="37" r="11" fill="#fff" stroke="#e6d9df" stroke-width="1.5"/><circle cx="73" cy="37" r="11" fill="#fff" stroke="#e6d9df" stroke-width="1.5"/><circle cx="60" cy="31" r="13" fill="#fff" stroke="#e6d9df" stroke-width="1.5"/><path d="M44 40 h32 v14 q-16 5 -32 0z" fill="#fff" stroke="#e6d9df" stroke-width="1.5"/><path d="M47 37 h26" stroke="#fff" stroke-width="10"/>',
     crown: '<path d="M44 56 l2 -19 l8 10 l6 -14 l6 14 l8 -10 l2 19 q-16 5 -32 0z" fill="#ffd15e" stroke="#e0a82e" stroke-width="1.5" stroke-linejoin="round"/><circle cx="60" cy="49" r="3" fill="#ff6f9c"/><circle cx="50" cy="51" r="2.2" fill="#8fd6f0"/><circle cx="70" cy="51" r="2.2" fill="#8fd6f0"/><circle cx="60" cy="33" r="2.5" fill="#fff"/>'
   };
   const SHIRT = 'M33 129 q27 -16 54 0 q4 12 -2 22 q-25 12 -50 0 q-6 -10 -2 -22z';
@@ -184,7 +184,11 @@
     sailor: () => '<path d="' + SHIRT + '" fill="#fff" stroke="#e6ecf5" stroke-width="1"/><path d="M33 146 q27 10 54 0 l5 9 q-32 13 -64 0z" fill="#5a8fd8"/><path d="M42 122 q18 5 36 0 l-18 17z" fill="#5a8fd8"/><path d="M46 124 l14 12 l14 -12" stroke="#fff" stroke-width="1.6" fill="none"/><path d="M60 137 l-5 9 h10z" fill="#ff6b6b"/>',
     dress: () => '<path d="M41 124 q19 -8 38 0 l13 30 q-32 14 -64 0z" fill="#ff9fb8"/><path d="M28 154 q32 14 64 0 l-3 -7 q-29 12 -58 0z" fill="#fff"/><path d="M39 135 q21 8 42 0" stroke="#e85d8a" stroke-width="4" fill="none" stroke-linecap="round"/>' +
       '<path d="M60 139 l-6 -4 v8z M60 139 l6 -4 v8z" fill="#e85d8a"/><path d="M48 121 q12 8 24 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>',
-    tutu: () => '<path d="M40 124 q20 -8 40 0 v20 q-20 8 -40 0z" fill="#b79cf0"/><ellipse cx="60" cy="149" rx="39" ry="9" fill="#efe6ff"/><ellipse cx="60" cy="146" rx="34" ry="7.5" fill="#dccbfa"/><ellipse cx="60" cy="143" rx="27" ry="6" fill="#c9b3f5"/>' +
+    tutu: () => '<path d="M40 124 q20 -8 40 0 v20 q-20 8 -40 0z" fill="#b79cf0"/>' + (window.HERO_SP
+      ? '<ellipse class="ni" cx="60" cy="149" rx="39" ry="9" fill="#6b4650" stroke="#6b4650" stroke-width="4.2"/><ellipse class="ni" cx="60" cy="146" rx="34" ry="7.5" fill="#6b4650" stroke="#6b4650" stroke-width="4.2"/>' +
+        '<ellipse class="ni" cx="60" cy="149" rx="39" ry="9" fill="#efe6ff"/><ellipse class="ni" cx="60" cy="146" rx="34" ry="7.5" fill="#dccbfa"/><ellipse class="ni" cx="60" cy="143" rx="27" ry="6" fill="#c9b3f5"/>' +
+        '<path class="ni" d="M27 148 q4 4 8 0 q4 4 8 0 q4 4 8 0 q4 4 8 0 q4 4 8 0 q4 4 8 0 q4 4 8 0 q4 4 8 0 q4 4 8 0" stroke="#fff" stroke-width="1.6" fill="none" opacity=".8"/>'
+      : '<ellipse cx="60" cy="149" rx="39" ry="9" fill="#efe6ff"/><ellipse cx="60" cy="146" rx="34" ry="7.5" fill="#dccbfa"/><ellipse cx="60" cy="143" rx="27" ry="6" fill="#c9b3f5"/>') +
       '<circle cx="50" cy="131" r="1.6" fill="#fff"/><circle cx="60" cy="134" r="1.6" fill="#fff"/><circle cx="70" cy="131" r="1.6" fill="#fff"/>'
   };
   /* 配饰分三处画：back 在身体后面，mid 在衣服外面，front 在脸前面；头像里只画 front */
@@ -213,8 +217,8 @@
         '<ellipse cx="60" cy="136" rx="29" ry="27" fill="' + FUR + '"/>' +
         dress(bow) + (acc.over ? '' : acc.mid || '') +
         '<ellipse cx="31" cy="134" rx="8" ry="11" fill="' + (sp ? sp.arm : '#ffb1ca') + '" transform="rotate(18 31 134)"/><ellipse cx="89" cy="134" rx="8" ry="11" fill="' + (sp ? sp.arm : '#ffb1ca') + '" transform="rotate(-18 89 134)"/>' + (acc.arm || '') : '') +
-      '<ellipse cx="60" cy="88" rx="41" ry="36" fill="' + FUR + '"/>' + (sp ? sp.top || '' : '') +
-      '<ellipse cx="44" cy="70" rx="16" ry="9" fill="#fff" opacity=".35" transform="rotate(-24 44 70)"/>' +
+      '<ellipse cx="60" cy="88" rx="41" ry="36" fill="' + FUR + '"/>' +
+      '<ellipse cx="44" cy="70" rx="16" ry="9" fill="#fff" opacity=".35" transform="rotate(-24 44 70)"/>' + (sp ? sp.top || '' : '') +
       '<ellipse cx="35" cy="98" rx="9" ry="6" fill="#ff6f9c" opacity=".5"/><ellipse cx="85" cy="98" rx="9" ry="6" fill="#ff6f9c" opacity=".5"/>' +
       '<g class="eyes"><circle cx="46" cy="87" r="6" fill="#5a4350"/><circle cx="74" cy="87" r="6" fill="#5a4350"/>' +
       '<circle cx="48" cy="84.5" r="2.2" fill="#fff"/><circle cx="76" cy="84.5" r="2.2" fill="#fff"/></g>' +

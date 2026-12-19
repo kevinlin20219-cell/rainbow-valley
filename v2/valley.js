@@ -107,10 +107,19 @@
     const go = () => {
       S.hero = sp; S.heroName = clean(inp.value) || '派派'; S.heroOk = true; syncName(); App.save(); sfx.good(); App.go(next);
     };
-    el.append(h('div', { class: 'hp-curtain l' }), h('div', { class: 'hp-curtain r' }), h('div', { class: 'hp-lights' }),
+    const NAMES = ['派派', '糖糖', '豆豆', '团团', '星星', '果果'];
+    const chips = h('div', { class: 'hp-chips' }, ...NAMES.map(n => h('button', { class: 'hp-chip', 'data-name': n, onclick: () => { inp.value = n === '派派' ? '' : n; inp.placeholder = '派派'; sfx.pop(); mark(); } }, n)));
+    const mark = () => chips.querySelectorAll('.hp-chip').forEach(c => c.classList.toggle('on', (clean(inp.value) || '派派') === c.dataset.name));
+    inp.addEventListener('input', mark);
+    const FLAGS = ['#ff8fab', '#ffd97d', '#8fd6a6', '#9cc9ff', '#c9b3f5'];
+    const flags = '<svg class="hp-flags" width="784" height="70" viewBox="0 0 784 70" aria-hidden="true"><path d="M0 8 Q392 46 784 8" fill="none" stroke="#c9a0b0" stroke-width="2"/>' +
+      Array.from({ length: 17 }, (_, i) => { const x = 22 + i * 46, y = 8 + 38 * (1 - Math.pow((x - 392) / 392, 2)) * 0.97; return '<path d="M' + (x - 14) + ' ' + y.toFixed(1) + ' L' + (x + 14) + ' ' + y.toFixed(1) + ' L' + x + ' ' + (y + 30).toFixed(1) + 'z" fill="' + FLAGS[i % 5] + '" stroke="#6b4650" stroke-width="2" stroke-linejoin="round"/>'; }).join('') + '</svg>';
+    el.append(h('div', { class: 'hp-curtain l' }), h('div', { class: 'hp-curtain r' }), h('div', { class: 'hp-lights' }), h('div', { class: 'hp-flagwrap', html: flags }),
       h('div', { class: 'hp-top' }, h('div', { class: 'hp-q' }, '选一个小伙伴，陪你去彩虹谷'),
-        h('div', { class: 'hp-in' }, h('span', {}, '给它起个名字'), inp, h('button', { class: 'btn primary hp-go', 'data-pick-go': '1', onclick: go }, '出发 ▸'))),
+        h('div', { class: 'hp-in' }, h('span', {}, '给它起个名字'), inp, h('button', { class: 'btn primary hp-go', 'data-pick-go': '1', onclick: go }, '出发 ▸')), chips),
       row);
+    if (S.heroOk && next === 'map') el.append(h('button', { class: 'round hp-back', onclick: () => App.go('map') }, '◂'));
+    mark();
     paint();
     App.stage.append(el);
   };
@@ -207,7 +216,7 @@
     el.innerHTML = far ? farScene(S) :
       '<div class="v-sky"></div><div class="v-sun"></div>' + rainbow(S.colors) +
       '<div class="v-cloud" style="top:60px;animation-duration:70s"></div><div class="v-cloud s" style="top:130px;animation-duration:95s;animation-delay:-40s"></div><div class="v-cloud s" style="top:30px;animation-duration:120s;animation-delay:-80s"></div>' +
-      '<div class="v-land" style="filter:grayscale(' + dull.toFixed(2) + ')"><svg width="1024" height="720" viewBox="0 0 1024 720">' +
+      '<div class="v-land" style="filter:grayscale(' + dull.toFixed(2) + ')"><div class="v-gext"></div><svg width="1024" height="720" viewBox="0 0 1024 720">' +
       '<defs><linearGradient id="vg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d4f2cf"/><stop offset="1" stop-color="#b3e3b8"/></linearGradient>' +
       '<linearGradient id="vg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c5ecc6"/><stop offset="1" stop-color="#a4dcb0"/></linearGradient>' +
       '<linearGradient id="vriver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a8e0fb"/><stop offset="1" stop-color="#79c6ee"/></linearGradient></defs>' +
@@ -299,7 +308,7 @@
         if (!stallOpen) { toast('🔒 和猪大叔交上朋友，就会有自己的小摊'); return; }
         walk('stall', () => App.go('stall'));
       } }, stallOpen && S.stallDay !== S.day ? h('span', { class: 'mark' }, '🪙') : null));
-      land.append(h('div', { class: 'tag' + (stallOpen ? '' : ' lock'), style: 'left:492px;top:664px' }, stallOpen ? me() + '的小摊' : '🔒 小摊'));
+      land.append(h('div', { class: 'tag v-stalltag' + (stallOpen ? '' : ' lock'), style: 'left:492px;top:664px' }, stallOpen ? me() + '的小摊' : '🔒 小摊'));
       land.append(h('button', { class: 'v-park', 'data-park': '1', style: 'left:626px;top:520px', html: Art.wheel(120), onclick: () => walk('park', openPark) }));
       land.append(h('div', { class: 'tag', style: 'left:686px;top:664px' }, '星星游乐场'));
     }
@@ -307,7 +316,7 @@
     /* 顶栏和按钮 */
     const act1 = S.colors < 3, dots = COLORS.map((c, i) => '<i class="' + (i >= 3 && act1 ? 'later' : '') + '" style="background:' + (i < S.colors ? c : '#e6e0ea') + '"></i>').join('');
     el.append(h('div', { class: 'hud' },
-      h('div', { class: 'me', 'data-me': '1', title: '换小伙伴、改名字', onclick: () => App.go('pick', { next: 'map' }) }, h('div', { class: 'av', html: bunny({ w: 46, body: false }) }), h('div', {}, h('div', { class: 'nm' }, far ? '河对岸' : '彩虹谷'), h('div', { class: 'v-day' }, '☀️ 第 ' + S.day + ' 天'))),
+      h('div', { class: 'me', 'data-me': '1', title: '换小伙伴、改名字', onclick: () => App.go('pick', { next: 'map' }) }, h('div', { class: 'av', html: bunny({ w: 46, body: false }) }, h('i', { class: 'me-swap' }, '换')), h('div', {}, h('div', { class: 'nm' }, far ? '河对岸' : '彩虹谷'), h('div', { class: 'v-day' }, '☀️ 第 ' + S.day + ' 天'))),
       h('div', { style: 'display:flex;gap:10px' }, h('div', { class: 'pill', 'data-coins': '1', title: '金币' }, '🪙 ' + S.coins), h('div', { class: 'pill v-bow', title: '找回的颜色', html: dots + '<b>' + (act1 ? '第一幕 ' + S.colors + '/3' : S.colors < 7 ? '第二幕 ' + (S.colors - 3) + '/4' : '彩虹 7/7') + '</b>' }),
         h('div', { class: 'pill', title: '山谷的漂亮值：越高，小摊来的客人越多' }, '🌷 ' + pretty()))));
     if (!decorOn) {
@@ -636,7 +645,7 @@
     const trees = [[860, 262, 'pine'], [944, 300, 'round'], [196, 236, 'round'], [404, 236, 'pine'], [960, 560, 'pine'], [30, 600, 'round']];
     return '<div class="v-sky"></div><div class="v-sun"></div>' + rainbow(S.colors) +
       '<div class="v-cloud" style="top:50px;animation-duration:80s"></div><div class="v-cloud s" style="top:120px;animation-duration:110s;animation-delay:-50s"></div>' +
-      '<div class="v-land"><svg width="1024" height="720" viewBox="0 0 1024 720"><defs><linearGradient id="fg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9f3d2"/><stop offset="1" stop-color="#b7e6bb"/></linearGradient>' +
+      '<div class="v-land"><div class="v-gext far"></div><svg width="1024" height="720" viewBox="0 0 1024 720"><defs><linearGradient id="fg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9f3d2"/><stop offset="1" stop-color="#b7e6bb"/></linearGradient>' +
       '<linearGradient id="friver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a8e0fb"/><stop offset="1" stop-color="#79c6ee"/></linearGradient></defs>' +
       '<ellipse cx="760" cy="300" rx="380" ry="100" fill="#d3ecdf"/><ellipse cx="300" cy="320" rx="360" ry="100" fill="#cdeccb"/><rect x="0" y="300" width="1024" height="420" fill="url(#fg1)"/>' +
       '<path d="M40 250 Q90 400 50 520 T90 730" fill="none" stroke="#6b4650" stroke-width="109" stroke-linecap="round"/><path d="M40 250 Q90 400 50 520 T90 730" fill="none" stroke="#fdf3d8" stroke-width="104" stroke-linecap="round"/><path d="M40 250 Q90 400 50 520 T90 730" fill="none" stroke="url(#friver)" stroke-width="80" stroke-linecap="round"/>' +
