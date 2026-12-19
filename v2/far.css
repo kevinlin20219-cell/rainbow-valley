@@ -1,0 +1,132 @@
+/* 彩虹谷 · 河对岸：地图和八个新玩法的样式 */
+
+/* 通用：数字框 */
+.fld{display:flex;align-items:center;gap:8px;font-weight:900;color:var(--ink)}
+.fld .fl{font-size:21px;color:var(--soft)}
+.fld .fu{font-size:21px;color:var(--soft)}
+.fbox{display:flex;align-items:center;gap:4px;background:#fff;border-radius:18px;padding:5px;box-shadow:0 3px 0 rgba(232,93,138,.18),inset 0 0 0 2px #ffe0ea}
+.fb{border:0;border-radius:13px;background:#ffeef3;color:var(--rose);font-size:20px;font-weight:900;min-width:40px;height:40px;padding:0 6px}
+.fb.big{background:#fff6e0;color:#c98a1c;font-size:15px;min-width:46px}
+.fb:active{transform:scale(.92)}
+.fv{min-width:54px;text-align:center;font-size:28px;color:var(--rose)}
+
+/* 围花圃 */
+.gd-wrap{display:flex;justify-content:center}
+.gd rect[data-x]{cursor:pointer}
+.gdl{font-size:19px;font-weight:900;fill:#a0642e;paint-order:stroke;stroke:#fff;stroke-width:5px}
+.gd-info{text-align:center;font-size:21px;font-weight:900;color:var(--soft);margin-top:2px}
+.gd-info b{color:var(--rose);font-size:26px}
+.gd-info .lg{margin-left:14px;font-size:16px}
+.gd-info .lg i{display:inline-block;width:16px;height:16px;border-radius:3px;background:#bdeab3;vertical-align:-2px;border:2px solid #fff;box-shadow:0 0 0 1px #cfe6c6}
+
+/* 分花种 */
+.sh-top{display:flex;align-items:center;justify-content:center;gap:24px;margin-top:6px}
+.sh-bag{position:relative;display:flex;flex-direction:column;align-items:center}
+.sh-bag b{font-size:28px;color:#8a6a2a;margin-top:-6px;background:#fff;border-radius:14px;padding:2px 14px;box-shadow:0 3px 8px rgba(90,67,80,.12)}
+.sh-arrow{font-size:30px;font-weight:900;color:var(--rose);background:#fff0f5;border-radius:18px;padding:8px 18px}
+.sh-pots{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:14px 0 8px;min-height:110px;align-items:flex-end}
+.sh-pot{position:relative;display:flex;flex-direction:column;align-items:center}
+.sh-pot .dots{display:flex;flex-wrap:wrap;width:56px;justify-content:center;gap:3px;margin-bottom:2px}
+.sh-pot .dots i{width:9px;height:12px;border-radius:50%;background:#b98a3a;box-shadow:inset -2px -2px 0 rgba(0,0,0,.15)}
+.sh-pot .num{font-size:22px;font-weight:900;color:#8a6a2a;background:#fff8e6;border-radius:12px;padding:0 8px;margin-bottom:2px}
+.sh-flds{display:flex;justify-content:center;gap:30px}
+
+/* 写编码 */
+.cd-row{display:flex;gap:18px;align-items:center;justify-content:center;margin-top:4px}
+.cd-rule{background:#fffbe9;border:3px dashed #f1d38a;border-radius:18px;padding:12px 16px;font-size:17px;font-weight:800;color:var(--ink);line-height:1.6;max-width:300px}
+.cd-rule b{display:block;color:#c98a1c;font-size:16px}
+.cd-rule i{font-style:normal;color:var(--soft)}
+.cd-env{display:flex;flex-direction:column;align-items:center;background:linear-gradient(#fff,#f3f7ff);border-radius:20px;padding:10px 16px;box-shadow:0 6px 16px rgba(95,139,255,.18)}
+.cd-slots{display:flex;align-items:center;gap:4px;margin-top:4px}
+.cd-g{display:flex;gap:3px}
+.cd-g i{display:inline-flex;width:30px;height:42px;align-items:center;justify-content:center;font-style:normal;font-size:26px;font-weight:900;color:#3f68d8;background:#fff;border-radius:8px;box-shadow:inset 0 -3px 0 #c9d8f2}
+.cd-g i.cur{box-shadow:inset 0 -3px 0 #e85d8a,0 0 0 3px #ffd6e0}
+.cd-sep{font-size:26px;color:#c9d8f2;font-weight:900}
+.cd-pad{display:grid;grid-template-columns:repeat(11,52px);gap:7px;justify-content:center;margin-top:16px}
+.cd-k{height:56px;border:0;border-radius:16px;background:#fff;font-size:26px;font-weight:900;color:var(--ink);box-shadow:0 4px 0 #e8dbe3}
+.cd-k:active{transform:translateY(3px);box-shadow:0 1px 0 #e8dbe3}
+.cd-k.back{background:#ffeef3;color:var(--rose)}
+
+/* 送信 */
+.rt-map{display:flex;justify-content:center;margin-top:-6px}
+.rt-map svg{border-radius:24px;box-shadow:0 6px 18px rgba(60,110,85,.15)}
+.rt{cursor:pointer}
+.rtl{font-size:15px;font-weight:900;fill:#8a5a10}
+.rt-note{text-align:center;font-size:19px;font-weight:900;color:var(--soft);margin-top:6px}
+
+/* 排日历 */
+.cal-area{display:flex;align-items:center;justify-content:center;gap:30px;height:100%}
+.cal{background:#fff;border-radius:22px;padding:10px 14px 14px;box-shadow:0 8px 20px rgba(95,127,200,.18);border-top:12px solid #5f7fc8}
+.cal-hd{text-align:center;font-size:22px;font-weight:900;color:#3f5fb0;margin-bottom:4px}
+.cal-wk,.cal-g{display:grid;grid-template-columns:repeat(7,52px);gap:4px}
+.cal-wk i{font-style:normal;text-align:center;font-size:16px;font-weight:900;color:var(--soft)}
+.cal-wk i.we{color:var(--rose)}
+.cal-g .cd{height:42px;border:0;border-radius:12px;background:#f3f6ff;font-size:19px;font-weight:900;color:var(--ink);display:flex;align-items:center;justify-content:center}
+.cal-g button.cd:active{transform:scale(.92)}
+.cal-g .cd.on{background:#ff8fab;color:#fff;box-shadow:0 0 0 3px #ffd6e0}
+.cal-g .cd.mk{background:#5f8bff;color:#fff}
+.cal-g .cd.in{background:#dfe7ff}
+.cal.torn{width:260px;text-align:center;padding:26px 14px}
+.cal-q{font-size:20px;font-weight:900;color:var(--soft);margin-top:14px}
+.cal-pick{display:flex;flex-direction:column;gap:12px}
+.cal-flds{display:flex;flex-direction:column;gap:16px}
+.cal-clock{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:22px;color:#3f5fb0}
+.cal-tower{filter:drop-shadow(0 8px 10px rgba(95,127,200,.25))}
+
+/* 量缎带、付钱 */
+.dc-area{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%}
+.dc-rule{cursor:pointer}
+.dc-note{font-size:19px;font-weight:900;color:var(--soft);margin-top:4px}
+.dc-coins{display:flex;gap:60px;margin-top:40px}
+.dc-col{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px}
+.dc-pile{position:relative;width:110px;height:150px;background:#fffaf2;border-radius:20px;box-shadow:inset 0 0 0 2px #f3e3c8}
+.dc-pile .pcnt{position:absolute;right:-6px;top:-8px;background:var(--rose);color:#fff;font-size:16px;font-weight:900;border-radius:10px;padding:0 8px;line-height:24px;font-style:normal}
+.dcn{position:absolute;left:50%;margin-left:-32px;width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:17px;font-weight:900;box-shadow:0 3px 0 rgba(0,0,0,.15),inset 0 -4px 0 rgba(0,0,0,.08)}
+.dcn.y{background:radial-gradient(circle at 35% 30%,#fff7d0,#ffd166 60%,#e9a82e);color:#8a5a10}
+.dcn.j{background:radial-gradient(circle at 35% 30%,#fff,#dfe6ee 60%,#b9c6d8);color:#5a6a80;width:54px;height:54px;margin-left:-27px;font-size:15px}
+.dcn.sm{position:static;margin:0;width:40px;height:40px;font-size:12px;display:inline-flex;vertical-align:middle}
+.dc-col .addcoin{border:0;border-radius:16px;background:#ffeef3;color:var(--rose);font-size:22px;font-weight:900;padding:6px 14px;box-shadow:0 4px 0 #f5b9c9}
+.dc-col .takecoin{top:-34px}
+
+/* 布置舞台 */
+.mr-area{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%}
+.mr rect[data-cell],.mr [data-dot]{cursor:pointer}
+.mr-dir{font-size:19px;font-weight:900;color:var(--soft);margin-top:8px}
+.mr-view{display:flex;align-items:center;gap:40px}
+.mr-stack,.mr-ans{display:flex;flex-direction:column;align-items:center;gap:8px}
+.mr-stack b{font-size:19px;color:#8e6fd8}
+.mr-ans small{font-size:15px;font-weight:800;color:var(--soft)}
+
+/* 选节目 */
+.vt-area{display:flex;flex-direction:column;align-items:center;gap:10px;height:100%;justify-content:center}
+.vt-piles{display:flex;gap:14px}
+.vt-box{background:#fff8ef;border-radius:18px;padding:8px 10px;box-shadow:inset 0 0 0 2px #f3e3c8;text-align:center}
+.vt-box>b{display:block;font-size:16px;color:#c98a1c;margin-bottom:4px}
+.vt-pile{display:flex;flex-wrap:wrap;gap:4px;max-width:620px;justify-content:center}
+.vt-piles .vt-box+.vt-box .vt-pile,.vt-piles .vt-box:first-child:not(:only-child) .vt-pile{max-width:300px}
+.vt-card{width:46px;height:50px;border:0;border-radius:10px;background:#fff;box-shadow:0 3px 0 #eadfe6;display:flex;align-items:center;justify-content:center;padding:0}
+.vt-card.done{opacity:.3;transform:scale(.9)}
+.vt-tally{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
+.vt-tally .tl{display:flex;align-items:center;gap:6px;background:#fff;border-radius:14px;padding:4px 12px;font-size:26px;font-weight:900;color:#8a5a10;letter-spacing:2px}
+.vt-tab{border-collapse:separate;border-spacing:4px;font-weight:900;color:var(--ink)}
+.vt-tab th{font-size:15px;color:var(--soft);padding:2px 6px}
+.vt-tab td{background:#fff;border-radius:12px;text-align:center;font-size:24px;color:var(--rose);padding:4px 8px;min-width:60px;box-shadow:0 2px 0 #eadfe6}
+.vt-fill .vt-tab td{padding:2px}
+.vt-fill .fbox{padding:2px;gap:2px;box-shadow:none}
+.vt-fill .fb{min-width:30px;height:32px;font-size:17px}
+.vt-fill .fv{min-width:30px;font-size:22px}
+.vt-show .vt-tab td{min-width:96px;font-size:28px;padding:8px}
+.vt-ask{margin-top:6px}
+.vt-top{display:flex;gap:14px;margin-top:6px}
+
+/* ───── 河对岸的地图 ───── */
+.v-farbank .v-sky{background:linear-gradient(#cfe9ff,#f4f0ff 60%,#fff0f6)}
+.v-place2{position:absolute;filter:drop-shadow(-8px 10px 6px rgba(60,110,85,.22));transition:filter 1.5s}
+.v-place2.grey{filter:grayscale(1) opacity(.55)}
+.v-cross{position:absolute;border:0;background:linear-gradient(#fff,#fff6f9);border-radius:999px;padding:8px 16px;font-size:19px;font-weight:900;color:var(--rose);box-shadow:0 4px 0 #f5b9c9,0 0 18px rgba(255,255,255,.9);z-index:60;animation:hop 1.6s ease-in-out infinite}
+.v-cross.back{color:#2f9c78;box-shadow:0 4px 0 #a8dcc6,0 0 18px rgba(255,255,255,.9)}
+.hand1{transform-origin:70px 122px;animation:spin 12s linear infinite}
+.v-spot.hint{animation:hop .8s ease-in-out infinite;filter:drop-shadow(0 0 14px #fff6a8) drop-shadow(0 0 6px #ffd166)}
+.v-block{position:absolute;inset:0;z-index:900}
+.cd-row{flex-wrap:wrap}
+.cd-slots.long .cd-g i{width:24px;height:38px;font-size:21px}
