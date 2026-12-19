@@ -82,7 +82,7 @@
 
 
   /* ───── 返回按钮：原来是圆圈里一个小三角，换成拾字岛那样的胶囊按钮（箭头 + "返回"） ───── */
-  const BACK_SVG = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M14.5 5 L7.5 12 L14.5 19" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const BACK_SVG = '<span class="bk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 L7.5 12 L14.5 19" fill="none" stroke="#6b4650" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M14.5 5 L7.5 12 L14.5 19" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
   const prettyBack = root => root.querySelectorAll('button.round:not([data-pretty])').forEach(b => {
     if (b.textContent.trim() !== '◂') return;
     b.dataset.pretty = '1'; b.classList.add('v-back'); b.setAttribute('aria-label', '返回'); b.innerHTML = BACK_SVG + '<span>返回</span>';

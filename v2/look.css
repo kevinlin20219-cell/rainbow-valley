@@ -49,14 +49,17 @@ body:has(#stage .v-far){background:linear-gradient(#c9e6fb 0,#d6effb 48%,#b9e3b4
 body:has(#stage .v-pick){background:#ffd9e4}
 .hp-name::placeholder{color:#d9b3c2}
 
-/* 返回按钮：照拾字岛，白色胶囊、玫红箭头和字、底下一道粉色厚边 */
-.round.v-back{width:auto;height:54px;border-radius:999px;padding:0 20px 0 10px;display:inline-flex;align-items:center;gap:2px;
-  font-size:21px;font-weight:900;color:#c0476c;letter-spacing:1px;background:linear-gradient(#fff,#fff4f8);
-  box-shadow:0 0 0 3px #ffe1ea,0 4px 0 #f3c2d2,0 8px 16px rgba(150,70,100,.18)}
-.round.v-back svg{flex:none;margin-top:1px}
-.round.v-back:hover{background:linear-gradient(#fff,#ffeaf1)}
-.round.v-back:active{transform:translateY(3px);box-shadow:0 0 0 3px #ffe1ea,0 1px 0 #f3c2d2}
-body.turned .round.v-back{height:64px;font-size:25px}
+/* 返回按钮：和地名木牌同一套——奶油底、可可色描边、白色内圈；左边一个粉色小圆，里面是白箭头 */
+.round.v-back{width:auto;height:46px;border-radius:999px;padding:0 18px 0 5px;display:inline-flex;align-items:center;gap:7px;
+  font-size:20px;font-weight:900;color:var(--line,#6b4650);letter-spacing:1px;background:linear-gradient(#fffbf4,#ffeedd);border:2px solid #6b4650;
+  box-shadow:inset 0 0 0 2px #fff,0 3px 0 #d8b39a,0 6px 12px rgba(107,70,80,.16)}
+.round.v-back .bk{flex:none;width:32px;height:32px;border-radius:50%;background:radial-gradient(circle at 40% 32%,#ffb3c8,#f07aa0 60%,#e0638c);border:2px solid #6b4650;display:grid;place-items:center}
+.round.v-back .bk svg{width:20px;height:20px;margin-left:-2px}
+.round.v-back:hover{background:linear-gradient(#fffdf8,#fff2e3)}
+.round.v-back:active{transform:translateY(3px);box-shadow:inset 0 0 0 2px #fff,0 0 0 #d8b39a}
+body.turned .round.v-back{height:58px;font-size:25px}
+body.turned .round.v-back .bk{width:40px;height:40px}
+body.turned .round.v-back .bk svg{width:25px;height:25px}
 
 /* ── 美术评审第七轮 ── */
 /* 地图：天空和草地接出舞台两边；风景在边上 40px 里淡进草地，不再有硬接缝（手机转屏时跟着一起转） */
@@ -64,8 +67,8 @@ body.turned .round.v-back{height:64px;font-size:25px}
 .v-map .v-sky{left:-900px;right:-900px;width:auto;top:-700px;height:1030px;background:linear-gradient(#bfe6ff 0,#bfe6ff 68%,#e6f4ff 83%,#fff4f8 100%)}
 .v-gext{position:absolute;left:-900px;right:-900px;top:300px;bottom:-700px;background:linear-gradient(#d4f2cf 0,#b3e3b8 420px,#a9db98 100%)}
 .v-gext.far{background:linear-gradient(#d9f3d2 0,#b7e6bb 420px,#a9db98 100%)}
-.v-map .v-land svg{position:relative;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 44px,#000 980px,transparent 1024px),linear-gradient(#000 676px,transparent 720px);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0,#000 44px,#000 980px,transparent 1024px),linear-gradient(#000 676px,transparent 720px);mask-composite:intersect}
-.v-map:not(.v-farbank) .v-far{width:auto;right:-900px;background:linear-gradient(90deg,rgba(225,222,230,0),rgba(225,222,230,.78) 58px)}
+.v-map .v-land svg{position:relative;overflow:visible}
+.v-map:not(.v-farbank) .v-far{width:auto;right:-900px;top:180px;bottom:-700px;height:auto;background:linear-gradient(90deg,rgba(225,222,230,0),rgba(225,222,230,.78) 58px);-webkit-mask-image:linear-gradient(transparent,#000 60px);mask-image:linear-gradient(transparent,#000 60px)}
 body:has(#stage .v-map){background:#b3e3b8}
 /* 手机上任务卡变大，小摊牌子挪到小摊上方 */
 body.turned .v-stalltag{top:520px!important;left:500px!important}
@@ -78,9 +81,11 @@ body.turned .v-stalltag{top:520px!important;left:500px!important}
 .hp-chip.on{background:linear-gradient(#ff9fb8,#e85d8a);border-color:#e85d8a;color:#fff}
 .hp-chip:active{transform:translateY(2px)}
 .hp-flagwrap{position:absolute;left:120px;top:196px;z-index:1;pointer-events:none}
-.hp-back{position:absolute;left:20px;top:20px;z-index:5}
-.hp-in span{font-size:20px}
+.hp-back{position:absolute;left:128px;top:22px;z-index:5}
+.hp-in span{font-size:20px;white-space:nowrap}
 body.turned .hp-q{font-size:30px}
 body.turned .hp-in span{font-size:26px}
 body.turned .hp-name{font-size:30px;padding:12px 16px;width:220px}
-body.turned .hp-chip{font-size:26px;padding:8px 18px}
+body.turned .hp-chip{font-size:23px;padding:6px 15px}
+.hp-chip{white-space:nowrap;flex:none}
+body.turned .hp-go{font-size:28px;padding:14px 30px}
