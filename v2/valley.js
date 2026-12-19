@@ -137,13 +137,13 @@
     if (o.kind === 'bake') {
       const awd = [[], []];      // 雨棚条纹合成两条路径（粉、白），少占元素
       for (let i = 0; i < 8; i++) { const x = 14 + i * 19; awd[i % 2].push('M' + x + ' 70 h19 v15 a9.5 9.5 0 0 1 -19 0z'); }
-      const aw = '<path d="' + awd[0].join('') + '" fill="#ff8fab" class="ni"/><path d="' + awd[1].join('') + '" fill="#fff" class="ni"/>';
+      const aw = '<path d="' + awd[0].join('') + '" fill="#ff8fab" class="ni"/><path d="' + awd[1].join('') + '" fill="#fff" stroke="#ffb3c6" stroke-width="1.6" class="ni"/>';
       return sh + '<path d="M126 54 V18 H122 a2 2 0 0 1 -2 -2 v-5 a2 2 0 0 1 2 -2 h24 a2 2 0 0 1 2 2 v5 a2 2 0 0 1 -2 2 H142 V54z" fill="#d98a6a"/>' + smoke +
         '<rect x="16" y="58" width="148" height="92" rx="8" fill="' + o.wall + '"/>' +
         '<path d="M6 62 L28 24 H152 L174 62 Q174 68 168 68 H12 Q6 68 6 62z" fill="#c58457"/><path d="M20 46 H160 M28 34 H152" stroke="#a8693f" stroke-width="2.4" class="ni"/><path d="M34 30 H96" stroke="#fff" stroke-width="3" opacity=".3" class="ni"/>' +
         aw +
         '<rect x="24" y="100" width="66" height="40" rx="6" fill="' + win + '" stroke="#fff" stroke-width="4"/>' +
-        '<path d="M32 132 Q32 120 42 120 Q52 120 52 132z" fill="#f6c177"/><path d="M38 124 l4 -2 M44 124 l4 -2" stroke="#d99a4e" stroke-width="1.6" class="ni"/><path d="M58 132 Q58 116 72 116 Q86 116 82 132z" fill="#f2b05e"/><rect x="60" y="130" width="24" height="4" rx="2" fill="#e8d3bd" class="ni"/>' +
+        '<path d="M32 132 Q32 120 42 120 Q52 120 52 132z M58 132 Q58 116 72 116 Q86 116 82 132z" fill="#f6c177"/><path d="M38 124 l4 -2 M44 124 l4 -2" stroke="#d99a4e" stroke-width="1.6" class="ni"/><rect x="60" y="130" width="24" height="4" rx="2" fill="#e8d3bd" class="ni"/>' +
         '<path d="M106 150 V106 a8 8 0 0 1 8 -8 h22 a8 8 0 0 1 8 8 V150z" fill="' + o.door + '"/><rect x="114" y="106" width="22" height="16" rx="5" fill="' + win + '"/><circle cx="138" cy="130" r="3" fill="#fff"/>' +
         '<rect x="100" y="146" width="50" height="6" rx="3" fill="#e8d3bd"/><path d="M152 150 l2 -12 h12 l2 12z" fill="#e8946a"/><circle cx="160" cy="134" r="5" fill="#7fd08f"/><circle cx="160" cy="130" r="3" fill="#ff8fab" class="ni"/>' +
         signAt(0, -12);
@@ -165,9 +165,9 @@
     if (o.kind === 'craft') {
       const cols = ['#ff8fab', '#ffd166', '#7fd08f', '#7ab6ff', '#c9a0f0', '#ff9f6b'];
       let bun = '<path d="M26 92 Q72 106 118 92" stroke="#6b4650" stroke-width="1.4" fill="none" class="ni"/>';
-      const bd = ['', ''];          // 彩旗两色交替，合成两条路径
-      for (let i = 0; i < 6; i++) { const t = (i + .5) / 6, x = 26 + 92 * t, y = 92 + 14 * 4 * t * (1 - t) * .5 + 2; bd[i % 2] += 'M' + (x - 6).toFixed(1) + ' ' + y.toFixed(1) + ' L' + (x + 6).toFixed(1) + ' ' + y.toFixed(1) + ' L' + x.toFixed(1) + ' ' + (y + 11).toFixed(1) + 'z'; }
-      bun += '<path d="' + bd[0] + '" fill="' + cols[0] + '"/><path d="' + bd[1] + '" fill="' + cols[1] + '"/>';
+      const bd = ['', '', ''];      // 彩旗三色轮流，合成三条路径
+      for (let i = 0; i < 6; i++) { const t = (i + .5) / 6, x = 26 + 92 * t, y = 92 + 14 * 4 * t * (1 - t) * .5 + 2; bd[i % 3] += 'M' + (x - 6).toFixed(1) + ' ' + y.toFixed(1) + ' L' + (x + 6).toFixed(1) + ' ' + y.toFixed(1) + ' L' + x.toFixed(1) + ' ' + (y + 11).toFixed(1) + 'z'; }
+      bun += bd.map((d, i) => '<path d="' + d + '" fill="' + ['#ff8fab', '#ffd166', '#7ab6ff'][i] + '"/>').join('');
       return sh + '<rect x="116" y="42" width="44" height="108" rx="8" fill="#e8dcff"/><circle cx="138" cy="74" r="10" fill="' + win + '" stroke="#fff" stroke-width="3.5"/>' +
         '<rect x="128" y="100" width="20" height="26" rx="10" fill="' + win + '" stroke="#fff" stroke-width="3.5"/>' +
         '<path d="M110 48 L138 6 L166 48 Q138 56 110 48z" fill="' + o.roof2 + '"/><path d="M138 6 V-4" stroke="#6b4650" stroke-width="2" class="ni"/><path d="M138 -4 L152 0 L138 5z" fill="#ffd166"/>' +
@@ -348,8 +348,8 @@
     });
     if (S.gave) setTimeout(() => { S.gave = null; }, 0);    // 交完单只庆祝一次
     if (far) farTags(land, walk);
-    else land.append(h('div', { class: 'tag', style: 'left:150px;top:170px' }, RES.bear.place), h('div', { class: 'tag', style: 'left:430px;top:192px' }, me() + '的家'),
-      h('div', { class: 'tag' + (here('fox') ? '' : ' lock'), style: 'left:662px;top:180px' }, here('fox') ? RES.fox.place : '🔒 手作屋'),
+    else land.append(h('div', { class: 'tag', style: 'left:122px;top:162px' }, RES.bear.place), h('div', { class: 'tag', style: 'left:430px;top:192px' }, me() + '的家'),
+      h('div', { class: 'tag' + (here('fox') ? '' : ' lock'), style: 'left:626px;top:180px' }, here('fox') ? RES.fox.place : '🔒 手作屋'),
       h('div', { class: 'tag' + (here('pig') ? '' : ' lock'), style: 'left:120px;top:486px' }, here('pig') ? RES.pig.place : '🔒 集市'));
 
     /* 家、摊位、游乐场 */

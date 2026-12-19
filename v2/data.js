@@ -62,7 +62,7 @@ window.V = {
   /* 居民：color 是他带回来的那一段彩虹；from 是彩虹回来几段之后他才出现 */
   RES: {
     bear: {
-      n: '阿栗', e: '🐻', role: '面包师 · 话不多，心很软', color: 0, from: 0, place: '栗子面包房', x: 252, y: 346, love: ['cake'], like: ['berry', 'bread', 'egg'],
+      n: '阿栗', e: '🐻', role: '面包师 · 话不多，心很软', color: 0, from: 0, place: '栗子面包房', x: 276, y: 346, love: ['cake'], like: ['berry', 'bread', 'egg'],
       chat: ['我最爱吃草莓蛋糕了。', '刚出炉的面包最香。', '草莓要挑红的才甜。', '今天的风里有麦子的味道。'],
       story: {
         1: [{ who: 'bear', t: '这个…好甜。谢谢你。' }, { who: 'bear', t: '彩虹没了颜色，没人来买面包，我就不烤了。' }, { who: 'bear', t: '你愿意和我一起烤吗？带 2 束{wheat}和 1 瓶{milk}来！' }],
@@ -73,7 +73,7 @@ window.V = {
         after: [{ who: 'bear', t: '茶会开始啦！大家快来！' }, { who: 'cat', t: '看！彩虹的红色回来了！' }, { who: 'fox', t: '好香呀…我是桃桃。我回来开手作屋啦！' }, { who: 'cat', t: '河滩也露出来了，那儿能捡到{shell}。' }] }
     },
     fox: {
-      n: '桃桃', e: '🦊', role: '手作师 · 最爱亮晶晶的东西', color: 1, from: 1, place: '桃桃手作屋', x: 756, y: 358, love: ['bracelet'], like: ['flower', 'shell', 'cake'],
+      n: '桃桃', e: '🦊', role: '手作师 · 最爱亮晶晶的东西', color: 1, from: 1, place: '桃桃手作屋', x: 774, y: 352, love: ['bracelet'], like: ['flower', 'shell', 'cake'],
       chat: ['亮晶晶的手链，我看一天都不腻。', '花和贝壳，都是做手工的好材料。', '阿栗的蛋糕真好吃。', '河边的贝壳每天早上都有新的。'],
       story: {
         1: [{ who: 'fox', t: '谢谢你的礼物！' }, { who: 'fox', t: '捡 3 个{shell}来，我们一起串手链吧。' }],
@@ -149,7 +149,7 @@ window.V = {
     { id: 'w1', item: 'wheat', n: 3, x: 322, y: 364, bush: 'field', from: 0 }, { id: 'e1', item: 'egg', n: 2, x: 556, y: 404, bush: 'nest', from: 0 },
     { id: 'm1', item: 'milk', n: 2, x: 200, y: 470, bush: 'pail', from: 0 }, { id: 'u1', item: 'sugar', n: 2, x: 430, y: 462, bush: 'beet', from: 0 },
     { id: 'f1', item: 'flower', n: 2, x: 506, y: 500, bush: 'bush', from: 0 }, { id: 'f2', item: 'flower', n: 2, x: 668, y: 462, bush: 'bush', from: 0 },
-    { id: 's1', item: 'shell', n: 2, x: 806, y: 424, bush: 'sand', from: 1 }, { id: 's2', item: 'shell', n: 2, x: 770, y: 618, bush: 'sand', from: 1 },
+    { id: 's1', item: 'shell', n: 2, x: 812, y: 466, bush: 'sand', from: 1 }, { id: 's2', item: 'shell', n: 2, x: 770, y: 618, bush: 'sand', from: 1 },
     /* 河对岸 */
     { id: 'd1', item: 'seed', n: 2, x: 236, y: 400, bush: 'field', from: 3, area: 'far' }, { id: 'd2', item: 'seed', n: 2, x: 556, y: 540, bush: 'field', from: 3, area: 'far' },
     { id: 'r1', item: 'reed', n: 2, x: 158, y: 316, bush: 'sand', from: 4, area: 'far' }, { id: 'r2', item: 'reed', n: 2, x: 170, y: 668, bush: 'sand', from: 4, area: 'far' },
