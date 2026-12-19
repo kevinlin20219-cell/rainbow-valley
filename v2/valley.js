@@ -8,7 +8,11 @@
   const icon = (k, px) => Art.item(k, px || 44);
   const named = k => '<span class="it">' + icon(k, 30) + '</span>' + ITEMS[k].n;
   const tx = s => s.replace(/\{(\w+)\}/g, (_, k) => named(k));             // 对话里写 {berry}，画面上就是小图加名字
+  /* 主角：自己选小动物、自己起名字（不填就叫派派） */
+  const me = App.me = () => (App.S && App.S.heroName) || '派派';
+  const spName = () => (window.HERO_SP[App.S.hero] || { n: '兔' }).n;
   CAST.bun.n = '派派';
+  const syncName = () => { CAST.bun.n = me(); };
   ['sheep', 'otter', 'owl', 'deer'].forEach(id => { CAST[id] = CAST[id] || { n: RES[id].n, e: RES[id].e }; });
   ['bear', 'fox', 'pig', 'cat', 'sheep', 'otter', 'owl', 'deer', 'cow', 'chick', 'panda'].forEach(id => { CAST[id].art = Art.res(id, 84); if (RES[id]) CAST[id].n = RES[id].n; });
   ORDER.forEach(id => { const r = RES[id]; Object.keys(r.story).forEach(k => r.story[k].forEach(l => { l.t = tx(l.t); })); r.wish.after.forEach(l => { l.t = tx(l.t); }); });
@@ -24,7 +28,7 @@
     const p = App.preOrder; if (p && p.act === actId) { App.preOrder = null; return p.o; }   // 分步制作里事先定好的订单（面包：磨多少面粉就称多少）
     return QX.gen(actId, App.S.lv[actId], r);
   }, max: QX.MAX[actId], per: 1 });
-  App.roomTitle = '🏠 派派的小屋';
+  Object.defineProperty(App, 'roomTitle', { configurable: true, get: () => '🏠 ' + me() + '的小屋' });
   App.actMax = QX.MAX;
   /* 老存档里没有对岸的朋友：补上 */
   function fix() { const S = App.S; ORDER.forEach(id => { S.fr[id] = S.fr[id] || { p: 0, told: 0, chat: 0, wish: 0 }; }); S.area = S.area || 'near'; Object.keys(QX.MAX).forEach(a => { S.lv[a] = S.lv[a] || 1; S.prog[a] = S.prog[a] || 0; }); }
@@ -55,7 +59,10 @@
 
   /* ───── 开场 ───── */
   App.screens.intro = function () {
-    const S = App.S, el = h('div', { class: 'screen' });
+    const S = App.S;
+    syncName();
+    if (!S.heroOk) { App.go('pick', { next: 'intro' }); return; }
+    const el = h('div', { class: 'screen' });
     const bits = COLORS.map((c, i) => '<div class="em v-bit" style="left:' + (30 + (i * 41) % 250) + 'px;top:' + (170 + (i * 67) % 210) + 'px;background:' + c + ';animation-delay:' + (-i * 0.4) + 's"></div>').join('');
     el.innerHTML = '<div class="comic">' +
       '<div class="panel p1"><div class="rain"></div><div class="em" style="left:92px;top:40px;font-size:120px;filter:grayscale(1) opacity(.7)">🌈</div>' + bits +
@@ -67,9 +74,35 @@
       '<div class="bunwrap" style="left:44px;top:250px">' + bunny({ w: 140, cls: 'jumper' }) + '</div>' +
       '<div class="em" style="left:196px;top:330px;animation:bob 2.2s ease-in-out infinite .5s">' + Art.res('cat', 80) + '</div>' +
       '<div class="em" style="left:20px;top:130px;font-size:34px;animation:twinkle 2s infinite">✨</div>' +
-      '<div class="txt">小兔派派来了！<br>交朋友，找回七种颜色</div></div></div>';
+      '<div class="txt">小' + spName() + me() + '来了！<br>交朋友，找回七种颜色</div></div></div>';
     el.append(h('div', { class: 'comicbar' },
       h('button', { class: 'btn primary', style: 'font-size:26px;padding:16px 44px', 'data-start': '1', onclick: () => { S.step = 1; App.save(); App.go('map'); } }, '出发 ▸')));
+    App.stage.append(el);
+  };
+
+
+  /* ───── 选小伙伴、起名字 ───── */
+  App.screens.pick = function (arg) {
+    const S = App.S, next = (arg && arg.next) || 'map';
+    let sp = S.hero || 'bun';
+    const el = h('div', { class: 'screen v-pick' });
+    const KINDS = [['bun', '小兔'], ['sheep', '小羊'], ['cat', '小猫'], ['dog', '小狗']];
+    const clean = s => (s || '').replace(/[<>&"'`\\\s]/g, '').slice(0, 6);
+    const inp = h('input', { class: 'hp-name', maxlength: '6', placeholder: '派派', value: S.heroName && S.heroName !== '派派' ? S.heroName : '', 'aria-label': '给它起个名字' });
+    const row = h('div', { class: 'hp-row' });
+    const paint = () => {
+      row.innerHTML = '';
+      KINDS.forEach(([k, n]) => row.append(h('button', { class: 'hp-one' + (k === sp ? ' on' : ''), 'data-hero': k, onclick: () => { sp = k; sfx.pop(); paint(); } },
+        h('div', { class: 'hp-ch', html: bunny({ w: 180, sp: k, cls: k === sp ? 'jumper' : '' }) }), h('div', { class: 'hp-cake' }), h('div', { class: 'hp-tag' }, n))));
+    };
+    const go = () => {
+      S.hero = sp; S.heroName = clean(inp.value) || '派派'; S.heroOk = true; syncName(); App.save(); sfx.good(); App.go(next);
+    };
+    el.append(h('div', { class: 'hp-curtain l' }), h('div', { class: 'hp-curtain r' }), h('div', { class: 'hp-lights' }),
+      h('div', { class: 'hp-top' }, h('div', { class: 'hp-q' }, '选一个小伙伴，陪你去彩虹谷'),
+        h('div', { class: 'hp-in' }, h('span', {}, '给它起个名字'), inp, h('button', { class: 'btn primary hp-go', 'data-pick-go': '1', onclick: go }, '出发 ▸'))),
+      row);
+    paint();
     App.stage.append(el);
   };
 
@@ -77,7 +110,8 @@
   const HERO = { home: [486, 392], bear: [172, 368], fox: [672, 380], pig: [204, 604], stall: [548, 650], park: [716, 622] };
   let decorOn = false, decorPick = 'tulip', fresh = null;      // fresh：刚回来的那段彩虹，要播一次动画
 
-  function house(x, y, o) {
+  function house(x, y, o) { return houseRaw(x, y, o).replace(/(<svg[^>]*>)([\s\S]*)(<\/svg>)/, (m, a, b, c) => a + (window.Ink ? Ink(b, 2.2) : b) + c); }
+  function houseRaw(x, y, o) {
     return '<div class="v-house' + (o.grey ? ' grey' : '') + '" style="left:' + (x - 90) + 'px;top:' + (y - 156) + 'px"><svg width="180" height="160" viewBox="0 0 180 160">' +
       '<ellipse cx="96" cy="152" rx="84" ry="8" fill="rgba(60,90,70,.22)"/>' +
       (o.chimney ? '<rect x="124" y="22" width="18" height="34" rx="4" fill="' + o.roof2 + '"/>' + (o.lit ? '<g class="smoke"><circle cx="133" cy="12" r="7" fill="#fff" opacity=".8"/><circle cx="140" cy="0" r="5" fill="#fff" opacity=".6"/></g>' : '') : '') +
@@ -152,6 +186,7 @@
   }
 
   App.screens.map = function () {
+    syncName();
     fix();
     const S = App.S, stage = App.stage, far = S.area === 'far' && S.colors >= 3;
     if (!far) S.area = 'near'; else decorOn = false;
@@ -172,7 +207,9 @@
       '<rect x="0" y="300" width="1024" height="420" fill="url(#vg1)"/><ellipse cx="420" cy="720" rx="640" ry="180" fill="url(#vg2)"/>' +
       '<path d="M150 350 Q300 420 486 400 T700 380" fill="none" stroke="#f1e2c4" stroke-width="36" stroke-linecap="round"/><path d="M486 400 Q470 540 240 620 M470 520 Q560 600 640 620 M640 500 Q740 470 820 470" fill="none" stroke="#f1e2c4" stroke-width="32" stroke-linecap="round"/>' +
       '<path d="M150 350 Q300 420 486 400 T700 380" fill="none" stroke="#fff6e4" stroke-width="28" stroke-linecap="round"/><path d="M486 400 Q470 540 240 620 M470 520 Q560 600 640 620 M640 500 Q740 470 820 470" fill="none" stroke="#fff6e4" stroke-width="24" stroke-linecap="round"/>' +
+      '<path d="M900 250 Q820 380 860 480 T790 730" fill="none" stroke="#6b4650" stroke-width="89" stroke-linecap="round"/>' +
       '<path d="M900 250 Q820 380 860 480 T790 730" fill="none" stroke="#fdf3d8" stroke-width="84" stroke-linecap="round"/>' +
+      '<path d="M900 250 Q820 380 860 480 T790 730" fill="none" stroke="#6b4650" stroke-width="67" stroke-linecap="round" opacity=".55"/>' +
       '<path d="M900 250 Q820 380 860 480 T790 730" fill="none" stroke="url(#vriver)" stroke-width="64" stroke-linecap="round"/>' +
       '<path class="v-flow" d="M900 250 Q820 380 860 480 T790 730" fill="none" stroke="#e8f8ff" stroke-width="6" stroke-linecap="round" stroke-dasharray="16 46"/>' +
       '<path class="v-flow" d="M886 262 Q808 380 846 480 T776 730" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 70" opacity=".7"/>' +
@@ -240,7 +277,7 @@
     });
     if (S.gave) setTimeout(() => { S.gave = null; }, 0);    // 交完单只庆祝一次
     if (far) farTags(land, walk);
-    else land.append(h('div', { class: 'tag', style: 'left:150px;top:170px' }, RES.bear.place), h('div', { class: 'tag', style: 'left:430px;top:192px' }, '派派的家'),
+    else land.append(h('div', { class: 'tag', style: 'left:150px;top:170px' }, RES.bear.place), h('div', { class: 'tag', style: 'left:430px;top:192px' }, me() + '的家'),
       h('div', { class: 'tag' + (here('fox') ? '' : ' lock'), style: 'left:662px;top:180px' }, here('fox') ? RES.fox.place : '🔒 手作屋'),
       h('div', { class: 'tag' + (here('pig') ? '' : ' lock'), style: 'left:120px;top:486px' }, here('pig') ? RES.pig.place : '🔒 集市'));
 
@@ -253,7 +290,7 @@
         if (!stallOpen) { toast('🔒 和猪大叔交上朋友，就会有自己的小摊'); return; }
         walk('stall', () => App.go('stall'));
       } }, stallOpen && S.stallDay !== S.day ? h('span', { class: 'mark' }, '🪙') : null));
-      land.append(h('div', { class: 'tag' + (stallOpen ? '' : ' lock'), style: 'left:492px;top:664px' }, stallOpen ? '派派小摊' : '🔒 小摊'));
+      land.append(h('div', { class: 'tag' + (stallOpen ? '' : ' lock'), style: 'left:492px;top:664px' }, stallOpen ? me() + '的小摊' : '🔒 小摊'));
       land.append(h('button', { class: 'v-park', 'data-park': '1', style: 'left:626px;top:520px', html: Art.wheel(120), onclick: () => walk('park', openPark) }));
       land.append(h('div', { class: 'tag', style: 'left:686px;top:664px' }, '星星游乐场'));
     }
@@ -261,7 +298,7 @@
     /* 顶栏和按钮 */
     const act1 = S.colors < 3, dots = COLORS.map((c, i) => '<i class="' + (i >= 3 && act1 ? 'later' : '') + '" style="background:' + (i < S.colors ? c : '#e6e0ea') + '"></i>').join('');
     el.append(h('div', { class: 'hud' },
-      h('div', { class: 'me' }, h('div', { class: 'av', html: bunny({ w: 46, body: false }) }), h('div', {}, h('div', { class: 'nm' }, far ? '河对岸' : '彩虹谷'), h('div', { class: 'v-day' }, '☀️ 第 ' + S.day + ' 天'))),
+      h('div', { class: 'me', 'data-me': '1', title: '换小伙伴、改名字', onclick: () => App.go('pick', { next: 'map' }) }, h('div', { class: 'av', html: bunny({ w: 46, body: false }) }), h('div', {}, h('div', { class: 'nm' }, far ? '河对岸' : '彩虹谷'), h('div', { class: 'v-day' }, '☀️ 第 ' + S.day + ' 天'))),
       h('div', { style: 'display:flex;gap:10px' }, h('div', { class: 'pill', 'data-coins': '1', title: '金币' }, '🪙 ' + S.coins), h('div', { class: 'pill v-bow', title: '找回的颜色', html: dots + '<b>' + (act1 ? '第一幕 ' + S.colors + '/3' : S.colors < 7 ? '第二幕 ' + (S.colors - 3) + '/4' : '彩虹 7/7') + '</b>' }),
         h('div', { class: 'pill', title: '山谷的漂亮值：越高，小摊来的客人越多' }, '🌷 ' + pretty()))));
     if (!decorOn) {
@@ -316,7 +353,7 @@
       const j = JOBS[k];
       rows.append(h('div', { class: 'gf' }, h('span', { class: 'ic', html: j.out ? icon(j.out, 40) : '🪙' }), h('span', {}, h('b', {}, '新做法：' + j.n), h('small', { html: Object.keys(j.need).length ? '要带 ' + needHtml(j.need, 22) : '不用带材料，帮忙就有金币' }))));
     });
-    if (id === 'pig' && lv === 1) rows.append(h('div', { class: 'gf' }, h('span', { class: 'ic', html: Art.stall(44) }), h('span', {}, h('b', {}, '得到「派派小摊」'), h('small', {}, '做好的东西可以自己定价卖'))));
+    if (id === 'pig' && lv === 1) rows.append(h('div', { class: 'gf' }, h('span', { class: 'ic', html: Art.stall(44) }), h('span', {}, h('b', {}, '得到「' + me() + '的小摊」'), h('small', {}, '做好的东西可以自己定价卖'))));
     if (lv === 3) rows.append(h('div', { class: 'gf' }, h('span', { class: 'ic' }, '✨'), h('span', {}, h('b', {}, '心愿出现了：' + r.wish.n), h('small', {}, '帮' + r.n + '实现它，' + COLOR_NAMES[r.color] + '色就会回来'))));
     sfx.star();
     modal('', h('div', { class: 'v-hup' }, h('div', { class: 'big', html: Art.res(id, 120) }), h('div', { class: 'hrow big', html: heartRow(lv) }),
@@ -502,7 +539,7 @@
     modal('📒 朋友和彩虹', list);
   }
   function openHome() {
-    modal('🏡 派派的家', h('div', { class: 'v-home' },
+    modal('🏡 ' + me() + '的家', h('div', { class: 'v-home' },
       h('button', { class: 'btn primary', 'data-sleep': '1', onclick: () => { veilOff(); askSleep(); } }, h('span', { class: 'bi' }, '😴'), '睡到明天', h('small', {}, '东西重新长出来')),
       h('button', { class: 'btn', 'data-room': '1', onclick: () => { veilOff(); App.go('room'); } }, h('span', { class: 'bi' }, '🪑'), '布置小屋', h('small', {}, '买家具、换墙纸')),
       h('button', { class: 'btn', 'data-dressup': '1', onclick: () => { veilOff(); App.go('closet'); } }, h('span', { class: 'bi' }, '👗'), '换装' + ((App.S.newWear || []).length ? ' 🆕' : ''), h('small', {}, '帽子、衣服、配饰'))), [['回山谷', null, 0]]);
@@ -539,7 +576,7 @@
   }
   function sleep() {
     const S = App.S;
-    const night = h('div', { class: 'v-night' }, h('div', { class: 'moon' }), h('div', { class: 'zz' }, '晚安，派派…'),
+    const night = h('div', { class: 'v-night' }, h('div', { class: 'moon' }), h('div', { class: 'zz' }, '晚安，' + me() + '…'),
       [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => h('div', { class: 'st', style: 'left:' + (60 + i * 96) + 'px;top:' + (60 + (i * 97) % 300) + 'px;animation-delay:' + (-i * 0.3) + 's' })));
     App.stage.append(night);
     setTimeout(() => {
@@ -593,7 +630,7 @@
       '<div class="v-land"><svg width="1024" height="720" viewBox="0 0 1024 720"><defs><linearGradient id="fg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9f3d2"/><stop offset="1" stop-color="#b7e6bb"/></linearGradient>' +
       '<linearGradient id="friver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a8e0fb"/><stop offset="1" stop-color="#79c6ee"/></linearGradient></defs>' +
       '<ellipse cx="760" cy="300" rx="380" ry="100" fill="#d3ecdf"/><ellipse cx="300" cy="320" rx="360" ry="100" fill="#cdeccb"/><rect x="0" y="300" width="1024" height="420" fill="url(#fg1)"/>' +
-      '<path d="M40 250 Q90 400 50 520 T90 730" fill="none" stroke="#fdf3d8" stroke-width="104" stroke-linecap="round"/><path d="M40 250 Q90 400 50 520 T90 730" fill="none" stroke="url(#friver)" stroke-width="80" stroke-linecap="round"/>' +
+      '<path d="M40 250 Q90 400 50 520 T90 730" fill="none" stroke="#6b4650" stroke-width="109" stroke-linecap="round"/><path d="M40 250 Q90 400 50 520 T90 730" fill="none" stroke="#fdf3d8" stroke-width="104" stroke-linecap="round"/><path d="M40 250 Q90 400 50 520 T90 730" fill="none" stroke="url(#friver)" stroke-width="80" stroke-linecap="round"/>' +
       '<path class="v-flow" d="M40 250 Q90 400 50 520 T90 730" fill="none" stroke="#e8f8ff" stroke-width="6" stroke-linecap="round" stroke-dasharray="16 46"/>' +
       '<path d="M130 470 Q300 470 520 420 T860 430 M520 420 Q520 520 520 600 M520 600 Q520 650 560 690 M520 600 Q380 610 250 600" fill="none" stroke="#f1e2c4" stroke-width="34" stroke-linecap="round"/>' +
       '<path d="M130 470 Q300 470 520 420 T860 430 M520 420 Q520 520 520 600 M520 600 Q520 650 560 690 M520 600 Q380 610 250 600" fill="none" stroke="#fff6e4" stroke-width="24" stroke-linecap="round"/>' +
@@ -638,7 +675,7 @@
     let tab = nw.length ? nw[0].split(':')[0] : 'dress';
     const el = h('div', { class: 'screen v-closet' }), coins = h('div', { class: 'pill' });
     const show = h('div', { class: 'cl-show' }), side = h('div', { class: 'cl-side' });
-    el.append(h('div', { class: 'topbar' }, h('button', { class: 'round', onclick: () => App.go('map') }, '◂'), h('div', { class: 'pill', style: 'font-size:22px' }, '👗 派派的衣橱'), coins), show, side);
+    el.append(h('div', { class: 'topbar' }, h('button', { class: 'round', onclick: () => App.go('map') }, '◂'), h('div', { class: 'pill', style: 'font-size:22px' }, '👗 ' + me() + '的衣橱'), coins), show, side);
     App.stage.append(el);
     const nameOf = (k, id) => (WARD[k].goods.find(g => g[0] === id) || [])[2] || '';
     function draw() {
@@ -695,7 +732,7 @@
     goods.forEach(k => { put[k] = have(k); price[k] = (S.seen['price_' + k]) || ITEMS[k].base; });
     const el = h('div', { class: 'screen v-stallscr' });
     const shelf = h('div', { class: 'shelf' }), street = h('div', { class: 'street' }), foot = h('div', { class: 'foot' });
-    el.append(h('div', { class: 'topbar' }, h('button', { class: 'round', onclick: () => App.go('map') }, '◂'), h('div', { class: 'pill', style: 'font-size:22px' }, '🛍️ 派派小摊'),
+    el.append(h('div', { class: 'topbar' }, h('button', { class: 'round', onclick: () => App.go('map') }, '◂'), h('div', { class: 'pill', style: 'font-size:22px' }, '🛍️ ' + me() + '的小摊'),
       h('div', { class: 'pill', 'data-coins': '1' }, '🪙 ' + S.coins)), h('div', { class: 'body' }, shelf, street), foot);
     stage.append(el);
     const stepper = (get, set, min, max) => {

@@ -203,25 +203,27 @@
     o = o || {};
     const body = o.body !== false, H = body ? 172 : 124, bow = BOWS[o.bow || S.bow] || BOWS.gold;
     const hat = HATS[o.hat || S.hat] || '', dress = DRESSES[o.dress || S.dress] || DRESSES.apron, acc = ACCS[o.acc || S.acc] || {};
-    return '<svg class="bun ' + (o.cls || '') + '" viewBox="0 0 120 ' + H + '" width="' + (o.w || 80) + '">' +
+    const sp = (window.HERO_SP && window.HERO_SP[o.sp || S.hero]) || null, FUR = sp ? sp.fur : 'url(#bunG)';
+    const inner =
       (body ? '<ellipse class="bs" cx="60" cy="165" rx="36" ry="6" fill="rgba(90,67,80,.2)"/>' : '') +
       '<g class="bj">' + (body ? acc.back || '' : '') +
-      '<g class="ear l"><ellipse cx="41" cy="38" rx="13" ry="35" fill="url(#bunG)"/><ellipse cx="41" cy="42" rx="6" ry="24" fill="#ff7fa8"/></g>' +
-      '<g class="ear r"><ellipse cx="79" cy="38" rx="13" ry="35" fill="url(#bunG)"/><ellipse cx="79" cy="42" rx="6" ry="24" fill="#ff7fa8"/></g>' +
-      (body ? '<ellipse cx="46" cy="160" rx="13" ry="7" fill="#ffa6c2"/><ellipse cx="74" cy="160" rx="13" ry="7" fill="#ffa6c2"/>' +
-        '<ellipse cx="60" cy="136" rx="29" ry="27" fill="url(#bunG)"/>' +
+      (sp ? sp.ears : '<g class="ear l"><ellipse cx="41" cy="38" rx="13" ry="35" fill="url(#bunG)"/><ellipse class="ni" cx="41" cy="42" rx="6" ry="24" fill="#ff7fa8"/></g>' +
+      '<g class="ear r"><ellipse cx="79" cy="38" rx="13" ry="35" fill="url(#bunG)"/><ellipse class="ni" cx="79" cy="42" rx="6" ry="24" fill="#ff7fa8"/></g>') +
+      (body ? '<ellipse cx="46" cy="160" rx="13" ry="7" fill="' + (sp ? sp.limb : '#ffa6c2') + '"/><ellipse cx="74" cy="160" rx="13" ry="7" fill="' + (sp ? sp.limb : '#ffa6c2') + '"/>' +
+        '<ellipse cx="60" cy="136" rx="29" ry="27" fill="' + FUR + '"/>' +
         dress(bow) + (acc.over ? '' : acc.mid || '') +
-        '<ellipse cx="31" cy="134" rx="8" ry="11" fill="#ffb1ca" transform="rotate(18 31 134)"/><ellipse cx="89" cy="134" rx="8" ry="11" fill="#ffb1ca" transform="rotate(-18 89 134)"/>' + (acc.arm || '') : '') +
-      '<ellipse cx="60" cy="88" rx="41" ry="36" fill="url(#bunG)"/>' +
+        '<ellipse cx="31" cy="134" rx="8" ry="11" fill="' + (sp ? sp.arm : '#ffb1ca') + '" transform="rotate(18 31 134)"/><ellipse cx="89" cy="134" rx="8" ry="11" fill="' + (sp ? sp.arm : '#ffb1ca') + '" transform="rotate(-18 89 134)"/>' + (acc.arm || '') : '') +
+      '<ellipse cx="60" cy="88" rx="41" ry="36" fill="' + FUR + '"/>' + (sp ? sp.top || '' : '') +
       '<ellipse cx="44" cy="70" rx="16" ry="9" fill="#fff" opacity=".35" transform="rotate(-24 44 70)"/>' +
       '<ellipse cx="35" cy="98" rx="9" ry="6" fill="#ff6f9c" opacity=".5"/><ellipse cx="85" cy="98" rx="9" ry="6" fill="#ff6f9c" opacity=".5"/>' +
       '<g class="eyes"><circle cx="46" cy="87" r="6" fill="#5a4350"/><circle cx="74" cy="87" r="6" fill="#5a4350"/>' +
       '<circle cx="48" cy="84.5" r="2.2" fill="#fff"/><circle cx="76" cy="84.5" r="2.2" fill="#fff"/></g>' +
-      '<ellipse cx="60" cy="97" rx="4.2" ry="3" fill="#e85d8a"/>' +
+      (sp ? sp.muzzle || '' : '') + '<ellipse cx="60" cy="97" rx="4.2" ry="3" fill="' + (sp ? sp.nose : '#e85d8a') + '"/>' +
       '<path d="M53 102 q3.5 5 7 0 q3.5 5 7 0" stroke="#c44a76" stroke-width="2.4" fill="none" stroke-linecap="round"/>' +
       (acc.front || '') + (body && acc.over ? acc.mid : '') + hat +
       '<g transform="translate(84,60) rotate(20)"><path d="M0 0 l-15 -10 v20z M0 0 l15 -10 v20z" fill="' + bow[0] + '" stroke="' + bow[1] + '" stroke-width="1.5" stroke-linejoin="round"/><circle r="5" fill="' + bow[1] + '"/></g>' +
-      '</g></svg>';
+      '</g>';
+    return '<svg class="bun ' + (o.cls || '') + '" viewBox="0 0 120 ' + H + '" width="' + (o.w || 80) + '">' + (window.Ink ? window.Ink(inner) : inner) + '</svg>';
   }
 
   /* ───── 角色 ───── */

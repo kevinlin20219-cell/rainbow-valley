@@ -1,7 +1,56 @@
 /* 彩虹谷 · 画：物品、居民、树、帐篷、小摊、摩天轮，全部用图形画（不用系统表情，在哪台设备上都是同一个样子） */
 (function () {
   'use strict';
-  const svg = (px, vb, inner, cls) => '<svg class="art' + (cls ? ' ' + cls : '') + '" width="' + px + '" height="' + Math.round(px * vb[1] / vb[0]) + '" viewBox="0 0 ' + vb[0] + ' ' + vb[1] + '">' + inner + '</svg>';
+  const INKED = new Map();
+  const svg = (px, vb, inner, cls) => { let s = INKED.get(inner); if (s == null) { s = window.Ink ? window.Ink(inner, vb[0] > 200 ? 2.6 : 2) : inner; INKED.set(inner, s); }
+    return '<svg class="art' + (cls ? ' ' + cls : '') + '" width="' + px + '" height="' + Math.round(px * vb[1] / vb[0]) + '" viewBox="0 0 ' + vb[0] + ' ' + vb[1] + '">' + s + '</svg>'; };
+  /* 描边：照拾字岛的画法，主要的块都加一圈深可可色细线。
+     不描：半透明的（影子、高光、腮红）、不填色的线、很小的点、很深的颜色（眼睛）、标了 ni 的（耳朵里、嘴巴周围） */
+  const LINE = '#6b4650';
+  const lum = c => { const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(c); if (!m) return 1; let x = m[1]; if (x.length === 3) x = x.replace(/./g, '$&$&');
+    const n = parseInt(x, 16); return (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255; };
+  const num = (a, k) => { const m = new RegExp('\\b' + k + '="([\\d.]+)"').exec(a); return m ? +m[1] : null; };
+  function ink(s, w) {
+    w = w || 2;
+    return s.replace(/<(path|ellipse|circle|rect|polygon)\b([^>]*?)(\/?)>/g, (m, tag, a, sl) => {
+      if (/\b(opacity|fill-opacity)=|class="ni"|fill="none"|fill="rgba/.test(a)) return m;
+      const f = (/\bfill="([^"]+)"/.exec(a) || [])[1];
+      if (!f) return m;
+      if (!/^url\(/.test(f) && lum(f) < 0.3) return m;
+      const r = tag === 'circle' ? num(a, 'r') : tag === 'ellipse' ? Math.min(num(a, 'rx') || 0, num(a, 'ry') || 0) : tag === 'rect' ? Math.min(num(a, 'width') || 0, num(a, 'height') || 0) / 2 : 99;
+      if (r !== null && r < 4.6) return m;
+      const st = (/\bstroke="([^"]+)"/.exec(a) || [])[1];
+      if (st) { if (/^#f{3,6}$/i.test(st) || /^rgba|^url/.test(st)) return m; return '<' + tag + a.replace(/\bstroke="[^"]+"/, 'stroke="' + LINE + '"').replace(/\bstroke-width="([\d.]+)"/, (q, v) => 'stroke-width="' + Math.min(+v, w + 0.6) + '"') + ' stroke-linejoin="round"' + sl + '>'; }
+      return '<' + tag + a + ' stroke="' + LINE + '" stroke-width="' + w + '" stroke-linejoin="round"' + sl + '>';
+    });
+  }
+  /* 几个圆拼成一团（树冠、灌木）：先画一层大一圈的深色，再画本色，只留外轮廓 */
+  const union = (cs, w) => '<g fill="' + LINE + '">' + cs.map(c => '<circle class="ni" cx="' + c[0] + '" cy="' + c[1] + '" r="' + (c[2] + (w || 2)) + '"/>').join('') + '</g>' +
+    cs.map(c => '<circle class="ni" cx="' + c[0] + '" cy="' + c[1] + '" r="' + c[2] + '" fill="' + c[3] + '"/>').join('');
+  window.Ink = ink; window.InkLine = LINE;
+
+  /* 主角可以选：小兔（原来的）、小羊、小猫、小狗。坐标和小兔一样（宽 120，头在 52–124），衣服帽子配饰都通用 */
+  const wool = cs => '<g fill="' + LINE + '">' + cs.map(c => '<circle class="ni" cx="' + c[0] + '" cy="' + c[1] + '" r="' + (c[2] + 2) + '"/>').join('') + '</g>' +
+    cs.map(c => '<circle class="ni" cx="' + c[0] + '" cy="' + c[1] + '" r="' + c[2] + '" fill="#fffaf3"/>').join('') + '<ellipse cx="52" cy="50" rx="9" ry="4" fill="#fff" opacity=".8"/>';
+  window.HERO_SP = {
+    sheep: { n: '羊', fur: 'url(#hsSheep)', limb: '#efd6b8', arm: '#f6e4cc', nose: '#f08aa8',
+      ears: '<g class="ear l"><ellipse cx="20" cy="84" rx="16" ry="8" fill="#efd6b8" transform="rotate(-22 20 84)"/><ellipse class="ni" cx="22" cy="84" rx="8" ry="4" fill="#ffc3d2" transform="rotate(-22 22 84)"/></g>' +
+        '<g class="ear r"><ellipse cx="100" cy="84" rx="16" ry="8" fill="#efd6b8" transform="rotate(22 100 84)"/><ellipse class="ni" cx="98" cy="84" rx="8" ry="4" fill="#ffc3d2" transform="rotate(22 98 84)"/></g>',
+      top: wool([[36, 62, 11], [46, 52, 12], [60, 48, 13], [74, 52, 12], [84, 62, 11], [60, 60, 11]]) },
+    cat: { n: '猫', fur: 'url(#hsCat)', limb: '#f3a95c', arm: '#f9bd7c', nose: '#f07a98',
+      ears: '<g class="ear l"><path d="M22 72 L28 30 L56 56z" fill="url(#hsCat)"/><path class="ni" d="M30 62 L33 42 L47 56z" fill="#ffb0c0"/></g>' +
+        '<g class="ear r"><path d="M98 72 L92 30 L64 56z" fill="url(#hsCat)"/><path class="ni" d="M90 62 L87 42 L73 56z" fill="#ffb0c0"/></g>',
+      top: '<path d="M52 56 l3 9 M60 54 v10 M68 56 l-3 9" stroke="#df8a3c" stroke-width="3.4" fill="none" stroke-linecap="round"/>' +
+        '<path d="M22 90 l-9 -2 M22 96 l-9 2 M98 90 l9 -2 M98 96 l9 2" stroke="' + LINE + '" stroke-width="1.6" fill="none" stroke-linecap="round"/>' },
+    dog: { n: '狗', fur: 'url(#hsDog)', limb: '#e9964a', arm: '#f3ad66', nose: '#5a3c2c',
+      ears: '<g class="ear l"></g><g class="ear r"></g>',
+      top: '<path d="M28 58 Q8 60 12 90 Q16 106 30 96 Q34 76 44 62z" fill="#d9843c"/><path d="M92 58 Q112 60 108 90 Q104 106 90 96 Q86 76 76 62z" fill="#d9843c"/>' +
+        '<path class="ni" d="M60 54 Q54 70 56 84 L64 84 Q66 70 60 54z" fill="#fff6ea"/>',
+      muzzle: '<ellipse class="ni" cx="60" cy="100" rx="16" ry="11" fill="#fff6ea"/>' }
+  };
+  document.body.insertAdjacentHTML('beforeend', '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' +
+    [['hsSheep', '#fffdf9', '#fff3e2', '#ecd3b2'], ['hsCat', '#fff1d6', '#ffc684', '#ef9a4c'], ['hsDog', '#ffe9c9', '#f8b46b', '#df8a3c']].map(g =>
+      '<radialGradient id="' + g[0] + '" cx=".34" cy=".28" r=".85"><stop offset="0" stop-color="' + g[1] + '"/><stop offset=".55" stop-color="' + g[2] + '"/><stop offset="1" stop-color="' + g[3] + '"/></radialGradient>').join('') + '</defs></svg>');
   const hi = (x, y, rx, ry, rot) => '<ellipse cx="' + x + '" cy="' + y + '" rx="' + rx + '" ry="' + ry + '" fill="#fff" opacity=".55" transform="rotate(' + (rot || -30) + ' ' + x + ' ' + y + ')"/>';
 
   const ITEM = {
@@ -37,15 +86,15 @@
   /* 居民：和小兔一个画法——圆脑袋、小眼睛、红脸蛋 */
   function critter(o) {
     const ears = o.ear === 'none' ? '' : o.ear === 'round'
-      ? '<circle cx="28" cy="24" r="16" fill="' + (o.earFur || o.fur) + '"/><circle cx="92" cy="24" r="16" fill="' + (o.earFur || o.fur) + '"/><circle cx="28" cy="25" r="8" fill="' + o.inn + '"/><circle cx="92" cy="25" r="8" fill="' + o.inn + '"/>'
+      ? '<circle cx="28" cy="24" r="16" fill="' + (o.earFur || o.fur) + '"/><circle cx="92" cy="24" r="16" fill="' + (o.earFur || o.fur) + '"/><circle class="ni" cx="28" cy="25" r="8" fill="' + o.inn + '"/><circle class="ni" cx="92" cy="25" r="8" fill="' + o.inn + '"/>'
       : o.ear === 'point'
-        ? '<path d="M16 46 L22 2 L54 28z" fill="' + o.fur + '"/><path d="M104 46 L98 2 L66 28z" fill="' + o.fur + '"/><path d="M24 36 L27 14 L42 28z" fill="' + o.inn + '"/><path d="M96 36 L93 14 L78 28z" fill="' + o.inn + '"/>'
-        : '<path d="M24 40 Q4 10 34 12 Q48 20 42 36z" fill="' + o.fur + '"/><path d="M96 40 Q116 10 86 12 Q72 20 78 36z" fill="' + o.fur + '"/><path d="M26 34 Q16 18 32 18 Q40 24 38 32z" fill="' + o.inn + '"/><path d="M94 34 Q104 18 88 18 Q80 24 82 32z" fill="' + o.inn + '"/>';
+        ? '<path d="M16 46 L22 2 L54 28z" fill="' + o.fur + '"/><path d="M104 46 L98 2 L66 28z" fill="' + o.fur + '"/><path class="ni" d="M24 36 L27 14 L42 28z" fill="' + o.inn + '"/><path class="ni" d="M96 36 L93 14 L78 28z" fill="' + o.inn + '"/>'
+        : '<path d="M24 40 Q4 10 34 12 Q48 20 42 36z" fill="' + o.fur + '"/><path d="M96 40 Q116 10 86 12 Q72 20 78 36z" fill="' + o.fur + '"/><path class="ni" d="M26 34 Q16 18 32 18 Q40 24 38 32z" fill="' + o.inn + '"/><path class="ni" d="M94 34 Q104 18 88 18 Q80 24 82 32z" fill="' + o.inn + '"/>';
     return '<ellipse cx="60" cy="134" rx="34" ry="6" fill="#3c5a46" opacity=".2"/>' +
       '<ellipse cx="38" cy="130" rx="12" ry="7" fill="' + o.fur + '"/><ellipse cx="82" cy="130" rx="12" ry="7" fill="' + o.fur + '"/>' +
       '<path d="M30 126 Q26 92 60 90 Q94 92 90 126 Q60 138 30 126z" fill="' + o.fur + '"/>' + o.wear +
       '<ellipse cx="26" cy="108" rx="9" ry="13" fill="' + o.fur + '" transform="rotate(18 26 108)"/><ellipse cx="94" cy="108" rx="9" ry="13" fill="' + o.fur + '" transform="rotate(-18 94 108)"/>' +
-      ears + '<ellipse cx="60" cy="56" rx="44" ry="40" fill="' + o.fur + '"/>' + (o.face || '') +
+      ears + '<ellipse cx="60" cy="56" rx="44" ry="40" fill="' + o.fur + '"/>' + (o.face || '').replace(/<(path|ellipse|circle)\b/g, '<$1 class="ni"') +
       '<ellipse cx="30" cy="68" rx="8" ry="5.5" fill="#ff9bb3" opacity=".75"/><ellipse cx="90" cy="68" rx="8" ry="5.5" fill="#ff9bb3" opacity=".75"/>' +
       '<g class="eyes"><circle cx="43" cy="54" r="5.5" fill="#4a3540"/><circle cx="77" cy="54" r="5.5" fill="#4a3540"/><circle cx="44.8" cy="52" r="2" fill="#fff"/><circle cx="78.8" cy="52" r="2" fill="#fff"/></g>' +
       o.nose + hi(40, 30, 13, 6, -24);
@@ -88,7 +137,7 @@
     nose: '<ellipse cx="60" cy="68" rx="5" ry="3.8" fill="#4a3540"/><path d="M53 76 Q60 82 67 76" fill="none" stroke="#4a3540" stroke-width="2.6" stroke-linecap="round"/>', wear: '' }));
   const tree = (kind) => kind === 'pine'
     ? '<ellipse cx="50" cy="114" rx="26" ry="5" fill="#3c5a46" opacity=".22"/><rect x="44" y="92" width="12" height="22" rx="4" fill="#a9795a"/><path d="M50 6 L78 46 H22z" fill="#6fcf97"/><path d="M50 30 L84 74 H16z" fill="#5cc088"/><path d="M50 54 L90 100 H10z" fill="#4bb27a"/><path d="M50 6 L60 20 H40z M50 30 L62 46 H38z" fill="#9be0b6" opacity=".7"/>'
-    : '<ellipse cx="50" cy="114" rx="30" ry="5" fill="#3c5a46" opacity=".22"/><path d="M44 112 Q46 84 42 70 H58 Q54 84 56 112z" fill="#b07d5c"/><circle cx="30" cy="58" r="24" fill="#63c68c"/><circle cx="70" cy="58" r="24" fill="#63c68c"/><circle cx="50" cy="38" r="30" fill="#7bd69f"/><circle cx="50" cy="66" r="24" fill="#58bb81"/>' +
+    : '<ellipse cx="50" cy="114" rx="30" ry="5" fill="#3c5a46" opacity=".22"/><path d="M44 112 Q46 84 42 70 H58 Q54 84 56 112z" fill="#b07d5c"/>' + union([[30, 58, 24, '#63c68c'], [70, 58, 24, '#63c68c'], [50, 38, 30, '#7bd69f'], [50, 66, 24, '#58bb81']]) +
       '<circle cx="38" cy="28" r="10" fill="#a8ecc0" opacity=".7"/><circle cx="32" cy="62" r="4" fill="#ff8fab"/><circle cx="64" cy="48" r="4" fill="#ff8fab"/><circle cx="56" cy="74" r="4" fill="#ffd166"/>';
   const bush = kind => kind === 'beet'
     ? '<ellipse cx="50" cy="84" rx="42" ry="10" fill="#b98a5e"/>' + [26, 50, 74].map((x, i) => '<path d="M' + x + ' 70 Q' + (x - 14) + ' 44 ' + (x - 4) + ' 34 Q' + (x + 2) + ' 52 ' + x + ' 70 Q' + (x + 14) + ' 42 ' + (x + 6) + ' 30 Q' + (x - 2) + ' 50 ' + x + ' 70" fill="#63c68c"/><circle cx="' + x + '" cy="' + (78 - (i % 2) * 2) + '" r="11" fill="#c9467a"/><circle cx="' + (x - 3) + '" cy="' + (74 - (i % 2) * 2) + '" r="3" fill="#f08ab0"/>').join('')
@@ -100,7 +149,7 @@
       ? '<path d="M10 88 Q50 70 90 88z" fill="#e9c877"/>' + [22, 36, 50, 64, 78].map((x, i) => '<path d="M' + x + ' 86 Q' + (x + (i % 2 ? 4 : -4)) + ' 66 ' + x + ' 52" fill="none" stroke="#d9a441" stroke-width="3" stroke-linecap="round"/>').join('')
       : kind === 'sand'
         ? '<ellipse cx="50" cy="80" rx="42" ry="12" fill="#ffeccb"/><ellipse cx="38" cy="78" rx="18" ry="5" fill="#fff6e3"/>'
-        : '<ellipse cx="50" cy="90" rx="38" ry="6" fill="#3c5a46" opacity=".2"/><circle cx="30" cy="70" r="20" fill="#63c68c"/><circle cx="70" cy="70" r="20" fill="#63c68c"/><circle cx="50" cy="58" r="24" fill="#7bd69f"/><circle cx="42" cy="50" r="7" fill="#a8ecc0" opacity=".7"/>';
+        : '<ellipse cx="50" cy="90" rx="38" ry="6" fill="#3c5a46" opacity=".2"/>' + union([[30, 70, 20, '#63c68c'], [70, 70, 20, '#63c68c'], [50, 58, 24, '#7bd69f']]) + '<circle cx="42" cy="50" r="7" fill="#a8ecc0" opacity=".7"/>';
   const TENT = '<ellipse cx="80" cy="132" rx="70" ry="8" fill="#3c5a46" opacity=".2"/><path d="M14 70 L80 16 L146 70 V124 Q80 138 14 124z" fill="#fff"/>' +
     [0, 1, 2, 3, 4].map(i => '<path d="M80 16 L' + (14 + i * 26.4 + 13.2) + ' 70 H' + (14 + i * 26.4 + 26.4) + 'z" fill="#ff8a9d"/>').join('') +
     [0, 1, 2].map(i => '<rect x="' + (27 + i * 52.8) + '" y="70" width="26.4" height="56" fill="#ffb3c1"/>').join('') +

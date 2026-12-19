@@ -1,0 +1,50 @@
+/* 照拾字岛的画风统一一遍：画面铺满不留粉框、可可色描边的奶油木牌、卡片外圈一层淡粉 */
+:root{--line:#6b4650}
+html,body{background:#fff3ea}
+#stage{border-radius:0;box-shadow:none}
+body:has(#stage .v-map){background:linear-gradient(#cbecfb 0,#d9f2fb 48%,#bfe6ad 52%,#a9db98 100%)}
+body:has(#stage .v-far){background:linear-gradient(#c9e6fb 0,#d6effb 48%,#b9e3b4 52%,#9fd5a3 100%)}
+
+/* 地名牌：奶油色木牌，深可可色描边，里面一圈白 */
+.tag{background:linear-gradient(#fffbf4,#ffeedd);border:2px solid var(--line);color:var(--line);letter-spacing:1px;padding:4px 16px 5px;
+  box-shadow:inset 0 0 0 2px #fff,0 3px 0 #d8b39a,0 7px 12px rgba(107,70,80,.2)}
+.tag.lock{background:linear-gradient(#f7f2f4,#ece4e8);border-color:#a8929c;color:#9c8792;box-shadow:inset 0 0 0 2px #fff,0 3px 0 #d6cad0}
+
+/* 居民名牌 */
+.v-res .plate{background:linear-gradient(#fffbf4,#fff1e4);border:2px solid var(--line);box-shadow:inset 0 0 0 1.5px #fff,0 2px 0 #d8b39a}
+.v-res .plate b{color:var(--line)}
+
+/* 顶栏、右边按钮、任务卡、对话框：外圈一层淡粉，和拾字岛一样 */
+.v-top .me,.v-top .pill,.v-sb button,.v-sb .b,.v-quest,.dlg{box-shadow:0 0 0 3px #ffe1ea,0 6px 16px rgba(107,70,80,.16)}
+.v-house svg{filter:drop-shadow(0 3px 0 rgba(107,70,80,.12))}
+
+/* 做事的画面：卡片和工作台照拾字岛的卡片——白到淡粉的渐变、外圈一层淡粉 */
+.body .card,.body .main{background:linear-gradient(#fff,#fff7fa);box-shadow:0 0 0 4px #ffe1ea,0 5px 0 rgba(107,70,80,.08),0 12px 26px rgba(107,70,80,.12)}
+.body .card.prize{box-shadow:0 0 0 4px #fff0c9,0 5px 0 rgba(107,70,80,.08),0 12px 26px rgba(107,70,80,.12)}
+.round{box-shadow:0 0 0 3px #ffe1ea,0 4px 10px rgba(107,70,80,.16)}
+
+/* 选小伙伴：粉色小舞台，四个小伙伴站在蛋糕台上 */
+.v-pick{background:radial-gradient(circle at 50% 30%,#fff2f6,#ffd6e2 70%);overflow:hidden}
+.v-pick:before{content:"";position:absolute;left:0;right:0;bottom:0;height:230px;background:repeating-linear-gradient(90deg,#ffe9ef 0 60px,#fff3f6 60px 120px);border-top:3px solid #f6c3d3}
+.hp-curtain{position:absolute;top:0;bottom:0;width:110px;background:repeating-linear-gradient(90deg,#ff8fab 0 22px,#f27396 22px 44px);box-shadow:inset 0 0 0 3px rgba(107,70,80,.25);z-index:2}
+.hp-curtain.l{left:0;border-radius:0 0 60px 0}.hp-curtain.r{right:0;border-radius:0 0 0 60px}
+.hp-lights{position:absolute;left:120px;right:120px;top:150px;height:30px;background:radial-gradient(circle,#ffe27a 0 5px,transparent 6px) 0 0/48px 30px repeat-x;border-top:2px solid #c9a0b0;border-radius:50%;opacity:.9}
+.hp-top{position:absolute;left:50%;top:18px;transform:translateX(-50%);z-index:3;background:linear-gradient(#fff,#fff7fa);border-radius:28px;padding:12px 24px 14px;text-align:center;
+  box-shadow:0 0 0 4px #ffe1ea,0 10px 24px rgba(107,70,80,.16)}
+.hp-q{font-size:24px;font-weight:900;color:#d0587c}
+.hp-in{display:flex;align-items:center;gap:12px;margin-top:8px;font-weight:800;color:var(--soft,#94788a)}
+.hp-name{width:180px;font-size:24px;font-weight:800;line-height:1.2;font-family:inherit;color:#6b4650;border:2px solid #f3b6c8;border-radius:16px;padding:8px 14px;background:#fff;outline:none;text-align:center}
+.hp-name:focus{border-color:#e85d8a;box-shadow:0 0 0 4px #ffe1ea}
+.hp-go{font-size:22px;padding:10px 26px}
+.hp-row{position:absolute;left:124px;right:124px;bottom:30px;display:flex;justify-content:space-between;z-index:3}
+.hp-one{position:relative;width:190px;height:470px;border:0;background:none;cursor:pointer;padding:0}
+.hp-ch{position:absolute;left:5px;bottom:118px;z-index:2;transition:transform .2s}
+.hp-one.on .hp-ch{transform:scale(1.08)}
+.hp-cake{position:absolute;left:10px;right:10px;bottom:62px;height:76px;border-radius:50%/34%;background:linear-gradient(#fff 0 36%,#ffb6c9 36% 70%,#ff8fab 70%);border:2.5px solid #6b4650;
+  box-shadow:inset 0 -6px 0 rgba(107,70,80,.12),0 8px 14px rgba(107,70,80,.18)}
+.hp-one.on .hp-cake{background:linear-gradient(#fff 0 36%,#ffe08a 36% 70%,#ffc94d 70%);box-shadow:inset 0 -6px 0 rgba(107,70,80,.12),0 0 0 6px rgba(255,224,138,.6),0 8px 14px rgba(107,70,80,.18)}
+.hp-tag{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);background:linear-gradient(#fffbf4,#ffeedd);border:2px solid #6b4650;border-radius:999px;padding:4px 22px;font-size:20px;font-weight:900;color:#6b4650;white-space:nowrap;box-shadow:inset 0 0 0 2px #fff}
+.hp-one.on .hp-tag{background:linear-gradient(#ff9fb8,#e85d8a);color:#fff}
+.v-top .me{cursor:pointer}
+body:has(#stage .v-pick){background:#ffd9e4}
+.hp-name::placeholder{color:#d9b3c2}

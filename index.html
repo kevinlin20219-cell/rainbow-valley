@@ -1974,6 +1974,59 @@ body.turned .v-cross.back{top:150px !important}
 .wk-art .wh-truck .mover,.wk-art.wh-truck .mover,svg.wh-truck .mover{transform:translateX(calc(var(--p) * 130px))}   /* 卡车宽，少走一点，不出画面 */
 
 </style>
+<style>
+/* 照拾字岛的画风统一一遍：画面铺满不留粉框、可可色描边的奶油木牌、卡片外圈一层淡粉 */
+:root{--line:#6b4650}
+html,body{background:#fff3ea}
+#stage{border-radius:0;box-shadow:none}
+body:has(#stage .v-map){background:linear-gradient(#cbecfb 0,#d9f2fb 48%,#bfe6ad 52%,#a9db98 100%)}
+body:has(#stage .v-far){background:linear-gradient(#c9e6fb 0,#d6effb 48%,#b9e3b4 52%,#9fd5a3 100%)}
+
+/* 地名牌：奶油色木牌，深可可色描边，里面一圈白 */
+.tag{background:linear-gradient(#fffbf4,#ffeedd);border:2px solid var(--line);color:var(--line);letter-spacing:1px;padding:4px 16px 5px;
+  box-shadow:inset 0 0 0 2px #fff,0 3px 0 #d8b39a,0 7px 12px rgba(107,70,80,.2)}
+.tag.lock{background:linear-gradient(#f7f2f4,#ece4e8);border-color:#a8929c;color:#9c8792;box-shadow:inset 0 0 0 2px #fff,0 3px 0 #d6cad0}
+
+/* 居民名牌 */
+.v-res .plate{background:linear-gradient(#fffbf4,#fff1e4);border:2px solid var(--line);box-shadow:inset 0 0 0 1.5px #fff,0 2px 0 #d8b39a}
+.v-res .plate b{color:var(--line)}
+
+/* 顶栏、右边按钮、任务卡、对话框：外圈一层淡粉，和拾字岛一样 */
+.v-top .me,.v-top .pill,.v-sb button,.v-sb .b,.v-quest,.dlg{box-shadow:0 0 0 3px #ffe1ea,0 6px 16px rgba(107,70,80,.16)}
+.v-house svg{filter:drop-shadow(0 3px 0 rgba(107,70,80,.12))}
+
+/* 做事的画面：卡片和工作台照拾字岛的卡片——白到淡粉的渐变、外圈一层淡粉 */
+.body .card,.body .main{background:linear-gradient(#fff,#fff7fa);box-shadow:0 0 0 4px #ffe1ea,0 5px 0 rgba(107,70,80,.08),0 12px 26px rgba(107,70,80,.12)}
+.body .card.prize{box-shadow:0 0 0 4px #fff0c9,0 5px 0 rgba(107,70,80,.08),0 12px 26px rgba(107,70,80,.12)}
+.round{box-shadow:0 0 0 3px #ffe1ea,0 4px 10px rgba(107,70,80,.16)}
+
+/* 选小伙伴：粉色小舞台，四个小伙伴站在蛋糕台上 */
+.v-pick{background:radial-gradient(circle at 50% 30%,#fff2f6,#ffd6e2 70%);overflow:hidden}
+.v-pick:before{content:"";position:absolute;left:0;right:0;bottom:0;height:230px;background:repeating-linear-gradient(90deg,#ffe9ef 0 60px,#fff3f6 60px 120px);border-top:3px solid #f6c3d3}
+.hp-curtain{position:absolute;top:0;bottom:0;width:110px;background:repeating-linear-gradient(90deg,#ff8fab 0 22px,#f27396 22px 44px);box-shadow:inset 0 0 0 3px rgba(107,70,80,.25);z-index:2}
+.hp-curtain.l{left:0;border-radius:0 0 60px 0}.hp-curtain.r{right:0;border-radius:0 0 0 60px}
+.hp-lights{position:absolute;left:120px;right:120px;top:150px;height:30px;background:radial-gradient(circle,#ffe27a 0 5px,transparent 6px) 0 0/48px 30px repeat-x;border-top:2px solid #c9a0b0;border-radius:50%;opacity:.9}
+.hp-top{position:absolute;left:50%;top:18px;transform:translateX(-50%);z-index:3;background:linear-gradient(#fff,#fff7fa);border-radius:28px;padding:12px 24px 14px;text-align:center;
+  box-shadow:0 0 0 4px #ffe1ea,0 10px 24px rgba(107,70,80,.16)}
+.hp-q{font-size:24px;font-weight:900;color:#d0587c}
+.hp-in{display:flex;align-items:center;gap:12px;margin-top:8px;font-weight:800;color:var(--soft,#94788a)}
+.hp-name{width:180px;font-size:24px;font-weight:800;line-height:1.2;font-family:inherit;color:#6b4650;border:2px solid #f3b6c8;border-radius:16px;padding:8px 14px;background:#fff;outline:none;text-align:center}
+.hp-name:focus{border-color:#e85d8a;box-shadow:0 0 0 4px #ffe1ea}
+.hp-go{font-size:22px;padding:10px 26px}
+.hp-row{position:absolute;left:124px;right:124px;bottom:30px;display:flex;justify-content:space-between;z-index:3}
+.hp-one{position:relative;width:190px;height:470px;border:0;background:none;cursor:pointer;padding:0}
+.hp-ch{position:absolute;left:5px;bottom:118px;z-index:2;transition:transform .2s}
+.hp-one.on .hp-ch{transform:scale(1.08)}
+.hp-cake{position:absolute;left:10px;right:10px;bottom:62px;height:76px;border-radius:50%/34%;background:linear-gradient(#fff 0 36%,#ffb6c9 36% 70%,#ff8fab 70%);border:2.5px solid #6b4650;
+  box-shadow:inset 0 -6px 0 rgba(107,70,80,.12),0 8px 14px rgba(107,70,80,.18)}
+.hp-one.on .hp-cake{background:linear-gradient(#fff 0 36%,#ffe08a 36% 70%,#ffc94d 70%);box-shadow:inset 0 -6px 0 rgba(107,70,80,.12),0 0 0 6px rgba(255,224,138,.6),0 8px 14px rgba(107,70,80,.18)}
+.hp-tag{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);background:linear-gradient(#fffbf4,#ffeedd);border:2px solid #6b4650;border-radius:999px;padding:4px 22px;font-size:20px;font-weight:900;color:#6b4650;white-space:nowrap;box-shadow:inset 0 0 0 2px #fff}
+.hp-one.on .hp-tag{background:linear-gradient(#ff9fb8,#e85d8a);color:#fff}
+.v-top .me{cursor:pointer}
+body:has(#stage .v-pick){background:#ffd9e4}
+.hp-name::placeholder{color:#d9b3c2}
+
+</style>
 </head>
 <body>
 <div id="stage" class="v2"></div>
@@ -2886,7 +2939,7 @@ window.V = {
   const shareLearn = o => o.N + ' ÷ ' + o.k + ' = ' + o.q + (o.rem ? '（颗）……' + o.rem + '（颗）<br>验算：' + o.q + ' × ' + o.k + ' + ' + o.rem + ' = ' + o.N + '。剩下的比花盆数少。' : '（颗）<br>验算：' + o.q + ' × ' + o.k + ' = ' + o.N);
 
   /* ───────── 写编码：门牌、学号、邮编、生日码、信箱号 ───────── */
-  const NAMES = [['铃铃', '女'], ['绵绵', '女'], ['派派', '女'], ['桃桃', '女'], ['波波', '男'], ['咕咕', '男'], ['阿栗', '男']];
+  const NAMES = [['铃铃', '女'], ['绵绵', '女'], ['朵朵', '女'], ['桃桃', '女'], ['波波', '男'], ['咕咕', '男'], ['阿栗', '男']];
   /* 邮编按课本：前 2 位省、第 3 位邮区、第 4 位县（市）、最后 2 位投递局 */
   const AREA = [['彩虹谷', '31'], ['河对岸', '32']];
   const STREET = [['花园街邮局', '07'], ['钟楼街邮局', '12'], ['邮局路邮局', '03'], ['舞台路邮局', '21']];
@@ -4486,7 +4539,56 @@ window.V = {
 /* 彩虹谷 · 画：物品、居民、树、帐篷、小摊、摩天轮，全部用图形画（不用系统表情，在哪台设备上都是同一个样子） */
 (function () {
   'use strict';
-  const svg = (px, vb, inner, cls) => '<svg class="art' + (cls ? ' ' + cls : '') + '" width="' + px + '" height="' + Math.round(px * vb[1] / vb[0]) + '" viewBox="0 0 ' + vb[0] + ' ' + vb[1] + '">' + inner + '</svg>';
+  const INKED = new Map();
+  const svg = (px, vb, inner, cls) => { let s = INKED.get(inner); if (s == null) { s = window.Ink ? window.Ink(inner, vb[0] > 200 ? 2.6 : 2) : inner; INKED.set(inner, s); }
+    return '<svg class="art' + (cls ? ' ' + cls : '') + '" width="' + px + '" height="' + Math.round(px * vb[1] / vb[0]) + '" viewBox="0 0 ' + vb[0] + ' ' + vb[1] + '">' + s + '</svg>'; };
+  /* 描边：照拾字岛的画法，主要的块都加一圈深可可色细线。
+     不描：半透明的（影子、高光、腮红）、不填色的线、很小的点、很深的颜色（眼睛）、标了 ni 的（耳朵里、嘴巴周围） */
+  const LINE = '#6b4650';
+  const lum = c => { const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(c); if (!m) return 1; let x = m[1]; if (x.length === 3) x = x.replace(/./g, '$&$&');
+    const n = parseInt(x, 16); return (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255; };
+  const num = (a, k) => { const m = new RegExp('\\b' + k + '="([\\d.]+)"').exec(a); return m ? +m[1] : null; };
+  function ink(s, w) {
+    w = w || 2;
+    return s.replace(/<(path|ellipse|circle|rect|polygon)\b([^>]*?)(\/?)>/g, (m, tag, a, sl) => {
+      if (/\b(opacity|fill-opacity)=|class="ni"|fill="none"|fill="rgba/.test(a)) return m;
+      const f = (/\bfill="([^"]+)"/.exec(a) || [])[1];
+      if (!f) return m;
+      if (!/^url\(/.test(f) && lum(f) < 0.3) return m;
+      const r = tag === 'circle' ? num(a, 'r') : tag === 'ellipse' ? Math.min(num(a, 'rx') || 0, num(a, 'ry') || 0) : tag === 'rect' ? Math.min(num(a, 'width') || 0, num(a, 'height') || 0) / 2 : 99;
+      if (r !== null && r < 4.6) return m;
+      const st = (/\bstroke="([^"]+)"/.exec(a) || [])[1];
+      if (st) { if (/^#f{3,6}$/i.test(st) || /^rgba|^url/.test(st)) return m; return '<' + tag + a.replace(/\bstroke="[^"]+"/, 'stroke="' + LINE + '"').replace(/\bstroke-width="([\d.]+)"/, (q, v) => 'stroke-width="' + Math.min(+v, w + 0.6) + '"') + ' stroke-linejoin="round"' + sl + '>'; }
+      return '<' + tag + a + ' stroke="' + LINE + '" stroke-width="' + w + '" stroke-linejoin="round"' + sl + '>';
+    });
+  }
+  /* 几个圆拼成一团（树冠、灌木）：先画一层大一圈的深色，再画本色，只留外轮廓 */
+  const union = (cs, w) => '<g fill="' + LINE + '">' + cs.map(c => '<circle class="ni" cx="' + c[0] + '" cy="' + c[1] + '" r="' + (c[2] + (w || 2)) + '"/>').join('') + '</g>' +
+    cs.map(c => '<circle class="ni" cx="' + c[0] + '" cy="' + c[1] + '" r="' + c[2] + '" fill="' + c[3] + '"/>').join('');
+  window.Ink = ink; window.InkLine = LINE;
+
+  /* 主角可以选：小兔（原来的）、小羊、小猫、小狗。坐标和小兔一样（宽 120，头在 52–124），衣服帽子配饰都通用 */
+  const wool = cs => '<g fill="' + LINE + '">' + cs.map(c => '<circle class="ni" cx="' + c[0] + '" cy="' + c[1] + '" r="' + (c[2] + 2) + '"/>').join('') + '</g>' +
+    cs.map(c => '<circle class="ni" cx="' + c[0] + '" cy="' + c[1] + '" r="' + c[2] + '" fill="#fffaf3"/>').join('') + '<ellipse cx="52" cy="50" rx="9" ry="4" fill="#fff" opacity=".8"/>';
+  window.HERO_SP = {
+    sheep: { n: '羊', fur: 'url(#hsSheep)', limb: '#efd6b8', arm: '#f6e4cc', nose: '#f08aa8',
+      ears: '<g class="ear l"><ellipse cx="20" cy="84" rx="16" ry="8" fill="#efd6b8" transform="rotate(-22 20 84)"/><ellipse class="ni" cx="22" cy="84" rx="8" ry="4" fill="#ffc3d2" transform="rotate(-22 22 84)"/></g>' +
+        '<g class="ear r"><ellipse cx="100" cy="84" rx="16" ry="8" fill="#efd6b8" transform="rotate(22 100 84)"/><ellipse class="ni" cx="98" cy="84" rx="8" ry="4" fill="#ffc3d2" transform="rotate(22 98 84)"/></g>',
+      top: wool([[36, 62, 11], [46, 52, 12], [60, 48, 13], [74, 52, 12], [84, 62, 11], [60, 60, 11]]) },
+    cat: { n: '猫', fur: 'url(#hsCat)', limb: '#f3a95c', arm: '#f9bd7c', nose: '#f07a98',
+      ears: '<g class="ear l"><path d="M22 72 L28 30 L56 56z" fill="url(#hsCat)"/><path class="ni" d="M30 62 L33 42 L47 56z" fill="#ffb0c0"/></g>' +
+        '<g class="ear r"><path d="M98 72 L92 30 L64 56z" fill="url(#hsCat)"/><path class="ni" d="M90 62 L87 42 L73 56z" fill="#ffb0c0"/></g>',
+      top: '<path d="M52 56 l3 9 M60 54 v10 M68 56 l-3 9" stroke="#df8a3c" stroke-width="3.4" fill="none" stroke-linecap="round"/>' +
+        '<path d="M22 90 l-9 -2 M22 96 l-9 2 M98 90 l9 -2 M98 96 l9 2" stroke="' + LINE + '" stroke-width="1.6" fill="none" stroke-linecap="round"/>' },
+    dog: { n: '狗', fur: 'url(#hsDog)', limb: '#e9964a', arm: '#f3ad66', nose: '#5a3c2c',
+      ears: '<g class="ear l"></g><g class="ear r"></g>',
+      top: '<path d="M28 58 Q8 60 12 90 Q16 106 30 96 Q34 76 44 62z" fill="#d9843c"/><path d="M92 58 Q112 60 108 90 Q104 106 90 96 Q86 76 76 62z" fill="#d9843c"/>' +
+        '<path class="ni" d="M60 54 Q54 70 56 84 L64 84 Q66 70 60 54z" fill="#fff6ea"/>',
+      muzzle: '<ellipse class="ni" cx="60" cy="100" rx="16" ry="11" fill="#fff6ea"/>' }
+  };
+  document.body.insertAdjacentHTML('beforeend', '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' +
+    [['hsSheep', '#fffdf9', '#fff3e2', '#ecd3b2'], ['hsCat', '#fff1d6', '#ffc684', '#ef9a4c'], ['hsDog', '#ffe9c9', '#f8b46b', '#df8a3c']].map(g =>
+      '<radialGradient id="' + g[0] + '" cx=".34" cy=".28" r=".85"><stop offset="0" stop-color="' + g[1] + '"/><stop offset=".55" stop-color="' + g[2] + '"/><stop offset="1" stop-color="' + g[3] + '"/></radialGradient>').join('') + '</defs></svg>');
   const hi = (x, y, rx, ry, rot) => '<ellipse cx="' + x + '" cy="' + y + '" rx="' + rx + '" ry="' + ry + '" fill="#fff" opacity=".55" transform="rotate(' + (rot || -30) + ' ' + x + ' ' + y + ')"/>';
 
   const ITEM = {
@@ -4522,15 +4624,15 @@ window.V = {
   /* 居民：和小兔一个画法——圆脑袋、小眼睛、红脸蛋 */
   function critter(o) {
     const ears = o.ear === 'none' ? '' : o.ear === 'round'
-      ? '<circle cx="28" cy="24" r="16" fill="' + (o.earFur || o.fur) + '"/><circle cx="92" cy="24" r="16" fill="' + (o.earFur || o.fur) + '"/><circle cx="28" cy="25" r="8" fill="' + o.inn + '"/><circle cx="92" cy="25" r="8" fill="' + o.inn + '"/>'
+      ? '<circle cx="28" cy="24" r="16" fill="' + (o.earFur || o.fur) + '"/><circle cx="92" cy="24" r="16" fill="' + (o.earFur || o.fur) + '"/><circle class="ni" cx="28" cy="25" r="8" fill="' + o.inn + '"/><circle class="ni" cx="92" cy="25" r="8" fill="' + o.inn + '"/>'
       : o.ear === 'point'
-        ? '<path d="M16 46 L22 2 L54 28z" fill="' + o.fur + '"/><path d="M104 46 L98 2 L66 28z" fill="' + o.fur + '"/><path d="M24 36 L27 14 L42 28z" fill="' + o.inn + '"/><path d="M96 36 L93 14 L78 28z" fill="' + o.inn + '"/>'
-        : '<path d="M24 40 Q4 10 34 12 Q48 20 42 36z" fill="' + o.fur + '"/><path d="M96 40 Q116 10 86 12 Q72 20 78 36z" fill="' + o.fur + '"/><path d="M26 34 Q16 18 32 18 Q40 24 38 32z" fill="' + o.inn + '"/><path d="M94 34 Q104 18 88 18 Q80 24 82 32z" fill="' + o.inn + '"/>';
+        ? '<path d="M16 46 L22 2 L54 28z" fill="' + o.fur + '"/><path d="M104 46 L98 2 L66 28z" fill="' + o.fur + '"/><path class="ni" d="M24 36 L27 14 L42 28z" fill="' + o.inn + '"/><path class="ni" d="M96 36 L93 14 L78 28z" fill="' + o.inn + '"/>'
+        : '<path d="M24 40 Q4 10 34 12 Q48 20 42 36z" fill="' + o.fur + '"/><path d="M96 40 Q116 10 86 12 Q72 20 78 36z" fill="' + o.fur + '"/><path class="ni" d="M26 34 Q16 18 32 18 Q40 24 38 32z" fill="' + o.inn + '"/><path class="ni" d="M94 34 Q104 18 88 18 Q80 24 82 32z" fill="' + o.inn + '"/>';
     return '<ellipse cx="60" cy="134" rx="34" ry="6" fill="#3c5a46" opacity=".2"/>' +
       '<ellipse cx="38" cy="130" rx="12" ry="7" fill="' + o.fur + '"/><ellipse cx="82" cy="130" rx="12" ry="7" fill="' + o.fur + '"/>' +
       '<path d="M30 126 Q26 92 60 90 Q94 92 90 126 Q60 138 30 126z" fill="' + o.fur + '"/>' + o.wear +
       '<ellipse cx="26" cy="108" rx="9" ry="13" fill="' + o.fur + '" transform="rotate(18 26 108)"/><ellipse cx="94" cy="108" rx="9" ry="13" fill="' + o.fur + '" transform="rotate(-18 94 108)"/>' +
-      ears + '<ellipse cx="60" cy="56" rx="44" ry="40" fill="' + o.fur + '"/>' + (o.face || '') +
+      ears + '<ellipse cx="60" cy="56" rx="44" ry="40" fill="' + o.fur + '"/>' + (o.face || '').replace(/<(path|ellipse|circle)\b/g, '<$1 class="ni"') +
       '<ellipse cx="30" cy="68" rx="8" ry="5.5" fill="#ff9bb3" opacity=".75"/><ellipse cx="90" cy="68" rx="8" ry="5.5" fill="#ff9bb3" opacity=".75"/>' +
       '<g class="eyes"><circle cx="43" cy="54" r="5.5" fill="#4a3540"/><circle cx="77" cy="54" r="5.5" fill="#4a3540"/><circle cx="44.8" cy="52" r="2" fill="#fff"/><circle cx="78.8" cy="52" r="2" fill="#fff"/></g>' +
       o.nose + hi(40, 30, 13, 6, -24);
@@ -4573,7 +4675,7 @@ window.V = {
     nose: '<ellipse cx="60" cy="68" rx="5" ry="3.8" fill="#4a3540"/><path d="M53 76 Q60 82 67 76" fill="none" stroke="#4a3540" stroke-width="2.6" stroke-linecap="round"/>', wear: '' }));
   const tree = (kind) => kind === 'pine'
     ? '<ellipse cx="50" cy="114" rx="26" ry="5" fill="#3c5a46" opacity=".22"/><rect x="44" y="92" width="12" height="22" rx="4" fill="#a9795a"/><path d="M50 6 L78 46 H22z" fill="#6fcf97"/><path d="M50 30 L84 74 H16z" fill="#5cc088"/><path d="M50 54 L90 100 H10z" fill="#4bb27a"/><path d="M50 6 L60 20 H40z M50 30 L62 46 H38z" fill="#9be0b6" opacity=".7"/>'
-    : '<ellipse cx="50" cy="114" rx="30" ry="5" fill="#3c5a46" opacity=".22"/><path d="M44 112 Q46 84 42 70 H58 Q54 84 56 112z" fill="#b07d5c"/><circle cx="30" cy="58" r="24" fill="#63c68c"/><circle cx="70" cy="58" r="24" fill="#63c68c"/><circle cx="50" cy="38" r="30" fill="#7bd69f"/><circle cx="50" cy="66" r="24" fill="#58bb81"/>' +
+    : '<ellipse cx="50" cy="114" rx="30" ry="5" fill="#3c5a46" opacity=".22"/><path d="M44 112 Q46 84 42 70 H58 Q54 84 56 112z" fill="#b07d5c"/>' + union([[30, 58, 24, '#63c68c'], [70, 58, 24, '#63c68c'], [50, 38, 30, '#7bd69f'], [50, 66, 24, '#58bb81']]) +
       '<circle cx="38" cy="28" r="10" fill="#a8ecc0" opacity=".7"/><circle cx="32" cy="62" r="4" fill="#ff8fab"/><circle cx="64" cy="48" r="4" fill="#ff8fab"/><circle cx="56" cy="74" r="4" fill="#ffd166"/>';
   const bush = kind => kind === 'beet'
     ? '<ellipse cx="50" cy="84" rx="42" ry="10" fill="#b98a5e"/>' + [26, 50, 74].map((x, i) => '<path d="M' + x + ' 70 Q' + (x - 14) + ' 44 ' + (x - 4) + ' 34 Q' + (x + 2) + ' 52 ' + x + ' 70 Q' + (x + 14) + ' 42 ' + (x + 6) + ' 30 Q' + (x - 2) + ' 50 ' + x + ' 70" fill="#63c68c"/><circle cx="' + x + '" cy="' + (78 - (i % 2) * 2) + '" r="11" fill="#c9467a"/><circle cx="' + (x - 3) + '" cy="' + (74 - (i % 2) * 2) + '" r="3" fill="#f08ab0"/>').join('')
@@ -4585,7 +4687,7 @@ window.V = {
       ? '<path d="M10 88 Q50 70 90 88z" fill="#e9c877"/>' + [22, 36, 50, 64, 78].map((x, i) => '<path d="M' + x + ' 86 Q' + (x + (i % 2 ? 4 : -4)) + ' 66 ' + x + ' 52" fill="none" stroke="#d9a441" stroke-width="3" stroke-linecap="round"/>').join('')
       : kind === 'sand'
         ? '<ellipse cx="50" cy="80" rx="42" ry="12" fill="#ffeccb"/><ellipse cx="38" cy="78" rx="18" ry="5" fill="#fff6e3"/>'
-        : '<ellipse cx="50" cy="90" rx="38" ry="6" fill="#3c5a46" opacity=".2"/><circle cx="30" cy="70" r="20" fill="#63c68c"/><circle cx="70" cy="70" r="20" fill="#63c68c"/><circle cx="50" cy="58" r="24" fill="#7bd69f"/><circle cx="42" cy="50" r="7" fill="#a8ecc0" opacity=".7"/>';
+        : '<ellipse cx="50" cy="90" rx="38" ry="6" fill="#3c5a46" opacity=".2"/>' + union([[30, 70, 20, '#63c68c'], [70, 70, 20, '#63c68c'], [50, 58, 24, '#7bd69f']]) + '<circle cx="42" cy="50" r="7" fill="#a8ecc0" opacity=".7"/>';
   const TENT = '<ellipse cx="80" cy="132" rx="70" ry="8" fill="#3c5a46" opacity=".2"/><path d="M14 70 L80 16 L146 70 V124 Q80 138 14 124z" fill="#fff"/>' +
     [0, 1, 2, 3, 4].map(i => '<path d="M80 16 L' + (14 + i * 26.4 + 13.2) + ' 70 H' + (14 + i * 26.4 + 26.4) + 'z" fill="#ff8a9d"/>').join('') +
     [0, 1, 2].map(i => '<rect x="' + (27 + i * 52.8) + '" y="70" width="26.4" height="56" fill="#ffb3c1"/>').join('') +
@@ -4957,25 +5059,27 @@ window.V = {
     o = o || {};
     const body = o.body !== false, H = body ? 172 : 124, bow = BOWS[o.bow || S.bow] || BOWS.gold;
     const hat = HATS[o.hat || S.hat] || '', dress = DRESSES[o.dress || S.dress] || DRESSES.apron, acc = ACCS[o.acc || S.acc] || {};
-    return '<svg class="bun ' + (o.cls || '') + '" viewBox="0 0 120 ' + H + '" width="' + (o.w || 80) + '">' +
+    const sp = (window.HERO_SP && window.HERO_SP[o.sp || S.hero]) || null, FUR = sp ? sp.fur : 'url(#bunG)';
+    const inner =
       (body ? '<ellipse class="bs" cx="60" cy="165" rx="36" ry="6" fill="rgba(90,67,80,.2)"/>' : '') +
       '<g class="bj">' + (body ? acc.back || '' : '') +
-      '<g class="ear l"><ellipse cx="41" cy="38" rx="13" ry="35" fill="url(#bunG)"/><ellipse cx="41" cy="42" rx="6" ry="24" fill="#ff7fa8"/></g>' +
-      '<g class="ear r"><ellipse cx="79" cy="38" rx="13" ry="35" fill="url(#bunG)"/><ellipse cx="79" cy="42" rx="6" ry="24" fill="#ff7fa8"/></g>' +
-      (body ? '<ellipse cx="46" cy="160" rx="13" ry="7" fill="#ffa6c2"/><ellipse cx="74" cy="160" rx="13" ry="7" fill="#ffa6c2"/>' +
-        '<ellipse cx="60" cy="136" rx="29" ry="27" fill="url(#bunG)"/>' +
+      (sp ? sp.ears : '<g class="ear l"><ellipse cx="41" cy="38" rx="13" ry="35" fill="url(#bunG)"/><ellipse class="ni" cx="41" cy="42" rx="6" ry="24" fill="#ff7fa8"/></g>' +
+      '<g class="ear r"><ellipse cx="79" cy="38" rx="13" ry="35" fill="url(#bunG)"/><ellipse class="ni" cx="79" cy="42" rx="6" ry="24" fill="#ff7fa8"/></g>') +
+      (body ? '<ellipse cx="46" cy="160" rx="13" ry="7" fill="' + (sp ? sp.limb : '#ffa6c2') + '"/><ellipse cx="74" cy="160" rx="13" ry="7" fill="' + (sp ? sp.limb : '#ffa6c2') + '"/>' +
+        '<ellipse cx="60" cy="136" rx="29" ry="27" fill="' + FUR + '"/>' +
         dress(bow) + (acc.over ? '' : acc.mid || '') +
-        '<ellipse cx="31" cy="134" rx="8" ry="11" fill="#ffb1ca" transform="rotate(18 31 134)"/><ellipse cx="89" cy="134" rx="8" ry="11" fill="#ffb1ca" transform="rotate(-18 89 134)"/>' + (acc.arm || '') : '') +
-      '<ellipse cx="60" cy="88" rx="41" ry="36" fill="url(#bunG)"/>' +
+        '<ellipse cx="31" cy="134" rx="8" ry="11" fill="' + (sp ? sp.arm : '#ffb1ca') + '" transform="rotate(18 31 134)"/><ellipse cx="89" cy="134" rx="8" ry="11" fill="' + (sp ? sp.arm : '#ffb1ca') + '" transform="rotate(-18 89 134)"/>' + (acc.arm || '') : '') +
+      '<ellipse cx="60" cy="88" rx="41" ry="36" fill="' + FUR + '"/>' + (sp ? sp.top || '' : '') +
       '<ellipse cx="44" cy="70" rx="16" ry="9" fill="#fff" opacity=".35" transform="rotate(-24 44 70)"/>' +
       '<ellipse cx="35" cy="98" rx="9" ry="6" fill="#ff6f9c" opacity=".5"/><ellipse cx="85" cy="98" rx="9" ry="6" fill="#ff6f9c" opacity=".5"/>' +
       '<g class="eyes"><circle cx="46" cy="87" r="6" fill="#5a4350"/><circle cx="74" cy="87" r="6" fill="#5a4350"/>' +
       '<circle cx="48" cy="84.5" r="2.2" fill="#fff"/><circle cx="76" cy="84.5" r="2.2" fill="#fff"/></g>' +
-      '<ellipse cx="60" cy="97" rx="4.2" ry="3" fill="#e85d8a"/>' +
+      (sp ? sp.muzzle || '' : '') + '<ellipse cx="60" cy="97" rx="4.2" ry="3" fill="' + (sp ? sp.nose : '#e85d8a') + '"/>' +
       '<path d="M53 102 q3.5 5 7 0 q3.5 5 7 0" stroke="#c44a76" stroke-width="2.4" fill="none" stroke-linecap="round"/>' +
       (acc.front || '') + (body && acc.over ? acc.mid : '') + hat +
       '<g transform="translate(84,60) rotate(20)"><path d="M0 0 l-15 -10 v20z M0 0 l15 -10 v20z" fill="' + bow[0] + '" stroke="' + bow[1] + '" stroke-width="1.5" stroke-linejoin="round"/><circle r="5" fill="' + bow[1] + '"/></g>' +
-      '</g></svg>';
+      '</g>';
+    return '<svg class="bun ' + (o.cls || '') + '" viewBox="0 0 120 ' + H + '" width="' + (o.w || 80) + '">' + (window.Ink ? window.Ink(inner) : inner) + '</svg>';
   }
 
   /* ───── 角色 ───── */
@@ -7801,7 +7905,11 @@ if (typeof App !== 'undefined') (function () {
   const icon = (k, px) => Art.item(k, px || 44);
   const named = k => '<span class="it">' + icon(k, 30) + '</span>' + ITEMS[k].n;
   const tx = s => s.replace(/\{(\w+)\}/g, (_, k) => named(k));             // 对话里写 {berry}，画面上就是小图加名字
+  /* 主角：自己选小动物、自己起名字（不填就叫派派） */
+  const me = App.me = () => (App.S && App.S.heroName) || '派派';
+  const spName = () => (window.HERO_SP[App.S.hero] || { n: '兔' }).n;
   CAST.bun.n = '派派';
+  const syncName = () => { CAST.bun.n = me(); };
   ['sheep', 'otter', 'owl', 'deer'].forEach(id => { CAST[id] = CAST[id] || { n: RES[id].n, e: RES[id].e }; });
   ['bear', 'fox', 'pig', 'cat', 'sheep', 'otter', 'owl', 'deer', 'cow', 'chick', 'panda'].forEach(id => { CAST[id].art = Art.res(id, 84); if (RES[id]) CAST[id].n = RES[id].n; });
   ORDER.forEach(id => { const r = RES[id]; Object.keys(r.story).forEach(k => r.story[k].forEach(l => { l.t = tx(l.t); })); r.wish.after.forEach(l => { l.t = tx(l.t); }); });
@@ -7817,7 +7925,7 @@ if (typeof App !== 'undefined') (function () {
     const p = App.preOrder; if (p && p.act === actId) { App.preOrder = null; return p.o; }   // 分步制作里事先定好的订单（面包：磨多少面粉就称多少）
     return QX.gen(actId, App.S.lv[actId], r);
   }, max: QX.MAX[actId], per: 1 });
-  App.roomTitle = '🏠 派派的小屋';
+  Object.defineProperty(App, 'roomTitle', { configurable: true, get: () => '🏠 ' + me() + '的小屋' });
   App.actMax = QX.MAX;
   /* 老存档里没有对岸的朋友：补上 */
   function fix() { const S = App.S; ORDER.forEach(id => { S.fr[id] = S.fr[id] || { p: 0, told: 0, chat: 0, wish: 0 }; }); S.area = S.area || 'near'; Object.keys(QX.MAX).forEach(a => { S.lv[a] = S.lv[a] || 1; S.prog[a] = S.prog[a] || 0; }); }
@@ -7848,7 +7956,10 @@ if (typeof App !== 'undefined') (function () {
 
   /* ───── 开场 ───── */
   App.screens.intro = function () {
-    const S = App.S, el = h('div', { class: 'screen' });
+    const S = App.S;
+    syncName();
+    if (!S.heroOk) { App.go('pick', { next: 'intro' }); return; }
+    const el = h('div', { class: 'screen' });
     const bits = COLORS.map((c, i) => '<div class="em v-bit" style="left:' + (30 + (i * 41) % 250) + 'px;top:' + (170 + (i * 67) % 210) + 'px;background:' + c + ';animation-delay:' + (-i * 0.4) + 's"></div>').join('');
     el.innerHTML = '<div class="comic">' +
       '<div class="panel p1"><div class="rain"></div><div class="em" style="left:92px;top:40px;font-size:120px;filter:grayscale(1) opacity(.7)">🌈</div>' + bits +
@@ -7860,9 +7971,35 @@ if (typeof App !== 'undefined') (function () {
       '<div class="bunwrap" style="left:44px;top:250px">' + bunny({ w: 140, cls: 'jumper' }) + '</div>' +
       '<div class="em" style="left:196px;top:330px;animation:bob 2.2s ease-in-out infinite .5s">' + Art.res('cat', 80) + '</div>' +
       '<div class="em" style="left:20px;top:130px;font-size:34px;animation:twinkle 2s infinite">✨</div>' +
-      '<div class="txt">小兔派派来了！<br>交朋友，找回七种颜色</div></div></div>';
+      '<div class="txt">小' + spName() + me() + '来了！<br>交朋友，找回七种颜色</div></div></div>';
     el.append(h('div', { class: 'comicbar' },
       h('button', { class: 'btn primary', style: 'font-size:26px;padding:16px 44px', 'data-start': '1', onclick: () => { S.step = 1; App.save(); App.go('map'); } }, '出发 ▸')));
+    App.stage.append(el);
+  };
+
+
+  /* ───── 选小伙伴、起名字 ───── */
+  App.screens.pick = function (arg) {
+    const S = App.S, next = (arg && arg.next) || 'map';
+    let sp = S.hero || 'bun';
+    const el = h('div', { class: 'screen v-pick' });
+    const KINDS = [['bun', '小兔'], ['sheep', '小羊'], ['cat', '小猫'], ['dog', '小狗']];
+    const clean = s => (s || '').replace(/[<>&"'`\\\s]/g, '').slice(0, 6);
+    const inp = h('input', { class: 'hp-name', maxlength: '6', placeholder: '派派', value: S.heroName && S.heroName !== '派派' ? S.heroName : '', 'aria-label': '给它起个名字' });
+    const row = h('div', { class: 'hp-row' });
+    const paint = () => {
+      row.innerHTML = '';
+      KINDS.forEach(([k, n]) => row.append(h('button', { class: 'hp-one' + (k === sp ? ' on' : ''), 'data-hero': k, onclick: () => { sp = k; sfx.pop(); paint(); } },
+        h('div', { class: 'hp-ch', html: bunny({ w: 180, sp: k, cls: k === sp ? 'jumper' : '' }) }), h('div', { class: 'hp-cake' }), h('div', { class: 'hp-tag' }, n))));
+    };
+    const go = () => {
+      S.hero = sp; S.heroName = clean(inp.value) || '派派'; S.heroOk = true; syncName(); App.save(); sfx.good(); App.go(next);
+    };
+    el.append(h('div', { class: 'hp-curtain l' }), h('div', { class: 'hp-curtain r' }), h('div', { class: 'hp-lights' }),
+      h('div', { class: 'hp-top' }, h('div', { class: 'hp-q' }, '选一个小伙伴，陪你去彩虹谷'),
+        h('div', { class: 'hp-in' }, h('span', {}, '给它起个名字'), inp, h('button', { class: 'btn primary hp-go', 'data-pick-go': '1', onclick: go }, '出发 ▸'))),
+      row);
+    paint();
     App.stage.append(el);
   };
 
@@ -7870,7 +8007,8 @@ if (typeof App !== 'undefined') (function () {
   const HERO = { home: [486, 392], bear: [172, 368], fox: [672, 380], pig: [204, 604], stall: [548, 650], park: [716, 622] };
   let decorOn = false, decorPick = 'tulip', fresh = null;      // fresh：刚回来的那段彩虹，要播一次动画
 
-  function house(x, y, o) {
+  function house(x, y, o) { return houseRaw(x, y, o).replace(/(<svg[^>]*>)([\s\S]*)(<\/svg>)/, (m, a, b, c) => a + (window.Ink ? Ink(b, 2.2) : b) + c); }
+  function houseRaw(x, y, o) {
     return '<div class="v-house' + (o.grey ? ' grey' : '') + '" style="left:' + (x - 90) + 'px;top:' + (y - 156) + 'px"><svg width="180" height="160" viewBox="0 0 180 160">' +
       '<ellipse cx="96" cy="152" rx="84" ry="8" fill="rgba(60,90,70,.22)"/>' +
       (o.chimney ? '<rect x="124" y="22" width="18" height="34" rx="4" fill="' + o.roof2 + '"/>' + (o.lit ? '<g class="smoke"><circle cx="133" cy="12" r="7" fill="#fff" opacity=".8"/><circle cx="140" cy="0" r="5" fill="#fff" opacity=".6"/></g>' : '') : '') +
@@ -7945,6 +8083,7 @@ if (typeof App !== 'undefined') (function () {
   }
 
   App.screens.map = function () {
+    syncName();
     fix();
     const S = App.S, stage = App.stage, far = S.area === 'far' && S.colors >= 3;
     if (!far) S.area = 'near'; else decorOn = false;
@@ -7965,7 +8104,9 @@ if (typeof App !== 'undefined') (function () {
       '<rect x="0" y="300" width="1024" height="420" fill="url(#vg1)"/><ellipse cx="420" cy="720" rx="640" ry="180" fill="url(#vg2)"/>' +
       '<path d="M150 350 Q300 420 486 400 T700 380" fill="none" stroke="#f1e2c4" stroke-width="36" stroke-linecap="round"/><path d="M486 400 Q470 540 240 620 M470 520 Q560 600 640 620 M640 500 Q740 470 820 470" fill="none" stroke="#f1e2c4" stroke-width="32" stroke-linecap="round"/>' +
       '<path d="M150 350 Q300 420 486 400 T700 380" fill="none" stroke="#fff6e4" stroke-width="28" stroke-linecap="round"/><path d="M486 400 Q470 540 240 620 M470 520 Q560 600 640 620 M640 500 Q740 470 820 470" fill="none" stroke="#fff6e4" stroke-width="24" stroke-linecap="round"/>' +
+      '<path d="M900 250 Q820 380 860 480 T790 730" fill="none" stroke="#6b4650" stroke-width="89" stroke-linecap="round"/>' +
       '<path d="M900 250 Q820 380 860 480 T790 730" fill="none" stroke="#fdf3d8" stroke-width="84" stroke-linecap="round"/>' +
+      '<path d="M900 250 Q820 380 860 480 T790 730" fill="none" stroke="#6b4650" stroke-width="67" stroke-linecap="round" opacity=".55"/>' +
       '<path d="M900 250 Q820 380 860 480 T790 730" fill="none" stroke="url(#vriver)" stroke-width="64" stroke-linecap="round"/>' +
       '<path class="v-flow" d="M900 250 Q820 380 860 480 T790 730" fill="none" stroke="#e8f8ff" stroke-width="6" stroke-linecap="round" stroke-dasharray="16 46"/>' +
       '<path class="v-flow" d="M886 262 Q808 380 846 480 T776 730" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 70" opacity=".7"/>' +
@@ -8033,7 +8174,7 @@ if (typeof App !== 'undefined') (function () {
     });
     if (S.gave) setTimeout(() => { S.gave = null; }, 0);    // 交完单只庆祝一次
     if (far) farTags(land, walk);
-    else land.append(h('div', { class: 'tag', style: 'left:150px;top:170px' }, RES.bear.place), h('div', { class: 'tag', style: 'left:430px;top:192px' }, '派派的家'),
+    else land.append(h('div', { class: 'tag', style: 'left:150px;top:170px' }, RES.bear.place), h('div', { class: 'tag', style: 'left:430px;top:192px' }, me() + '的家'),
       h('div', { class: 'tag' + (here('fox') ? '' : ' lock'), style: 'left:662px;top:180px' }, here('fox') ? RES.fox.place : '🔒 手作屋'),
       h('div', { class: 'tag' + (here('pig') ? '' : ' lock'), style: 'left:120px;top:486px' }, here('pig') ? RES.pig.place : '🔒 集市'));
 
@@ -8046,7 +8187,7 @@ if (typeof App !== 'undefined') (function () {
         if (!stallOpen) { toast('🔒 和猪大叔交上朋友，就会有自己的小摊'); return; }
         walk('stall', () => App.go('stall'));
       } }, stallOpen && S.stallDay !== S.day ? h('span', { class: 'mark' }, '🪙') : null));
-      land.append(h('div', { class: 'tag' + (stallOpen ? '' : ' lock'), style: 'left:492px;top:664px' }, stallOpen ? '派派小摊' : '🔒 小摊'));
+      land.append(h('div', { class: 'tag' + (stallOpen ? '' : ' lock'), style: 'left:492px;top:664px' }, stallOpen ? me() + '的小摊' : '🔒 小摊'));
       land.append(h('button', { class: 'v-park', 'data-park': '1', style: 'left:626px;top:520px', html: Art.wheel(120), onclick: () => walk('park', openPark) }));
       land.append(h('div', { class: 'tag', style: 'left:686px;top:664px' }, '星星游乐场'));
     }
@@ -8054,7 +8195,7 @@ if (typeof App !== 'undefined') (function () {
     /* 顶栏和按钮 */
     const act1 = S.colors < 3, dots = COLORS.map((c, i) => '<i class="' + (i >= 3 && act1 ? 'later' : '') + '" style="background:' + (i < S.colors ? c : '#e6e0ea') + '"></i>').join('');
     el.append(h('div', { class: 'hud' },
-      h('div', { class: 'me' }, h('div', { class: 'av', html: bunny({ w: 46, body: false }) }), h('div', {}, h('div', { class: 'nm' }, far ? '河对岸' : '彩虹谷'), h('div', { class: 'v-day' }, '☀️ 第 ' + S.day + ' 天'))),
+      h('div', { class: 'me', 'data-me': '1', title: '换小伙伴、改名字', onclick: () => App.go('pick', { next: 'map' }) }, h('div', { class: 'av', html: bunny({ w: 46, body: false }) }), h('div', {}, h('div', { class: 'nm' }, far ? '河对岸' : '彩虹谷'), h('div', { class: 'v-day' }, '☀️ 第 ' + S.day + ' 天'))),
       h('div', { style: 'display:flex;gap:10px' }, h('div', { class: 'pill', 'data-coins': '1', title: '金币' }, '🪙 ' + S.coins), h('div', { class: 'pill v-bow', title: '找回的颜色', html: dots + '<b>' + (act1 ? '第一幕 ' + S.colors + '/3' : S.colors < 7 ? '第二幕 ' + (S.colors - 3) + '/4' : '彩虹 7/7') + '</b>' }),
         h('div', { class: 'pill', title: '山谷的漂亮值：越高，小摊来的客人越多' }, '🌷 ' + pretty()))));
     if (!decorOn) {
@@ -8109,7 +8250,7 @@ if (typeof App !== 'undefined') (function () {
       const j = JOBS[k];
       rows.append(h('div', { class: 'gf' }, h('span', { class: 'ic', html: j.out ? icon(j.out, 40) : '🪙' }), h('span', {}, h('b', {}, '新做法：' + j.n), h('small', { html: Object.keys(j.need).length ? '要带 ' + needHtml(j.need, 22) : '不用带材料，帮忙就有金币' }))));
     });
-    if (id === 'pig' && lv === 1) rows.append(h('div', { class: 'gf' }, h('span', { class: 'ic', html: Art.stall(44) }), h('span', {}, h('b', {}, '得到「派派小摊」'), h('small', {}, '做好的东西可以自己定价卖'))));
+    if (id === 'pig' && lv === 1) rows.append(h('div', { class: 'gf' }, h('span', { class: 'ic', html: Art.stall(44) }), h('span', {}, h('b', {}, '得到「' + me() + '的小摊」'), h('small', {}, '做好的东西可以自己定价卖'))));
     if (lv === 3) rows.append(h('div', { class: 'gf' }, h('span', { class: 'ic' }, '✨'), h('span', {}, h('b', {}, '心愿出现了：' + r.wish.n), h('small', {}, '帮' + r.n + '实现它，' + COLOR_NAMES[r.color] + '色就会回来'))));
     sfx.star();
     modal('', h('div', { class: 'v-hup' }, h('div', { class: 'big', html: Art.res(id, 120) }), h('div', { class: 'hrow big', html: heartRow(lv) }),
@@ -8295,7 +8436,7 @@ if (typeof App !== 'undefined') (function () {
     modal('📒 朋友和彩虹', list);
   }
   function openHome() {
-    modal('🏡 派派的家', h('div', { class: 'v-home' },
+    modal('🏡 ' + me() + '的家', h('div', { class: 'v-home' },
       h('button', { class: 'btn primary', 'data-sleep': '1', onclick: () => { veilOff(); askSleep(); } }, h('span', { class: 'bi' }, '😴'), '睡到明天', h('small', {}, '东西重新长出来')),
       h('button', { class: 'btn', 'data-room': '1', onclick: () => { veilOff(); App.go('room'); } }, h('span', { class: 'bi' }, '🪑'), '布置小屋', h('small', {}, '买家具、换墙纸')),
       h('button', { class: 'btn', 'data-dressup': '1', onclick: () => { veilOff(); App.go('closet'); } }, h('span', { class: 'bi' }, '👗'), '换装' + ((App.S.newWear || []).length ? ' 🆕' : ''), h('small', {}, '帽子、衣服、配饰'))), [['回山谷', null, 0]]);
@@ -8332,7 +8473,7 @@ if (typeof App !== 'undefined') (function () {
   }
   function sleep() {
     const S = App.S;
-    const night = h('div', { class: 'v-night' }, h('div', { class: 'moon' }), h('div', { class: 'zz' }, '晚安，派派…'),
+    const night = h('div', { class: 'v-night' }, h('div', { class: 'moon' }), h('div', { class: 'zz' }, '晚安，' + me() + '…'),
       [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => h('div', { class: 'st', style: 'left:' + (60 + i * 96) + 'px;top:' + (60 + (i * 97) % 300) + 'px;animation-delay:' + (-i * 0.3) + 's' })));
     App.stage.append(night);
     setTimeout(() => {
@@ -8386,7 +8527,7 @@ if (typeof App !== 'undefined') (function () {
       '<div class="v-land"><svg width="1024" height="720" viewBox="0 0 1024 720"><defs><linearGradient id="fg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9f3d2"/><stop offset="1" stop-color="#b7e6bb"/></linearGradient>' +
       '<linearGradient id="friver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a8e0fb"/><stop offset="1" stop-color="#79c6ee"/></linearGradient></defs>' +
       '<ellipse cx="760" cy="300" rx="380" ry="100" fill="#d3ecdf"/><ellipse cx="300" cy="320" rx="360" ry="100" fill="#cdeccb"/><rect x="0" y="300" width="1024" height="420" fill="url(#fg1)"/>' +
-      '<path d="M40 250 Q90 400 50 520 T90 730" fill="none" stroke="#fdf3d8" stroke-width="104" stroke-linecap="round"/><path d="M40 250 Q90 400 50 520 T90 730" fill="none" stroke="url(#friver)" stroke-width="80" stroke-linecap="round"/>' +
+      '<path d="M40 250 Q90 400 50 520 T90 730" fill="none" stroke="#6b4650" stroke-width="109" stroke-linecap="round"/><path d="M40 250 Q90 400 50 520 T90 730" fill="none" stroke="#fdf3d8" stroke-width="104" stroke-linecap="round"/><path d="M40 250 Q90 400 50 520 T90 730" fill="none" stroke="url(#friver)" stroke-width="80" stroke-linecap="round"/>' +
       '<path class="v-flow" d="M40 250 Q90 400 50 520 T90 730" fill="none" stroke="#e8f8ff" stroke-width="6" stroke-linecap="round" stroke-dasharray="16 46"/>' +
       '<path d="M130 470 Q300 470 520 420 T860 430 M520 420 Q520 520 520 600 M520 600 Q520 650 560 690 M520 600 Q380 610 250 600" fill="none" stroke="#f1e2c4" stroke-width="34" stroke-linecap="round"/>' +
       '<path d="M130 470 Q300 470 520 420 T860 430 M520 420 Q520 520 520 600 M520 600 Q520 650 560 690 M520 600 Q380 610 250 600" fill="none" stroke="#fff6e4" stroke-width="24" stroke-linecap="round"/>' +
@@ -8431,7 +8572,7 @@ if (typeof App !== 'undefined') (function () {
     let tab = nw.length ? nw[0].split(':')[0] : 'dress';
     const el = h('div', { class: 'screen v-closet' }), coins = h('div', { class: 'pill' });
     const show = h('div', { class: 'cl-show' }), side = h('div', { class: 'cl-side' });
-    el.append(h('div', { class: 'topbar' }, h('button', { class: 'round', onclick: () => App.go('map') }, '◂'), h('div', { class: 'pill', style: 'font-size:22px' }, '👗 派派的衣橱'), coins), show, side);
+    el.append(h('div', { class: 'topbar' }, h('button', { class: 'round', onclick: () => App.go('map') }, '◂'), h('div', { class: 'pill', style: 'font-size:22px' }, '👗 ' + me() + '的衣橱'), coins), show, side);
     App.stage.append(el);
     const nameOf = (k, id) => (WARD[k].goods.find(g => g[0] === id) || [])[2] || '';
     function draw() {
@@ -8488,7 +8629,7 @@ if (typeof App !== 'undefined') (function () {
     goods.forEach(k => { put[k] = have(k); price[k] = (S.seen['price_' + k]) || ITEMS[k].base; });
     const el = h('div', { class: 'screen v-stallscr' });
     const shelf = h('div', { class: 'shelf' }), street = h('div', { class: 'street' }), foot = h('div', { class: 'foot' });
-    el.append(h('div', { class: 'topbar' }, h('button', { class: 'round', onclick: () => App.go('map') }, '◂'), h('div', { class: 'pill', style: 'font-size:22px' }, '🛍️ 派派小摊'),
+    el.append(h('div', { class: 'topbar' }, h('button', { class: 'round', onclick: () => App.go('map') }, '◂'), h('div', { class: 'pill', style: 'font-size:22px' }, '🛍️ ' + me() + '的小摊'),
       h('div', { class: 'pill', 'data-coins': '1' }, '🪙 ' + S.coins)), h('div', { class: 'body' }, shelf, street), foot);
     stage.append(el);
     const stepper = (get, set, min, max) => {
