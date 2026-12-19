@@ -48,7 +48,7 @@
 
       function show() {
         needle.style.transform = 'rotate(' + (g / 3000 * 360) + 'deg)';
-        const k = Math.min(1, g / 2400), w = 36 + 70 * k, top = 46 - (g ? 10 + 62 * k : 0);
+        const k = Math.min(1, g / 2400), w = 36 + 70 * k, top = 46 - (g ? (window.Ink ? 22 + 72 * k : 10 + 62 * k) : 0);   // 彩虹谷：配料堆高一点，别被托盘边挡住
         mound.setAttribute('d', g ? 'M' + (190 - w) + ' 46 Q190 ' + top + ' ' + (190 + w) + ' 46 Z' : '');
       }
       function add(d) { g = Math.max(0, Math.min(MAX, g + d)); show(); }

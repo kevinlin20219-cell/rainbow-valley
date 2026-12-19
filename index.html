@@ -2071,6 +2071,24 @@ body.turned .hp-go{font-size:28px;padding:14px 30px}
 .wheels i{border:3px solid #6b4650}
 .bead{border:2px solid #6b4650;box-sizing:border-box}
 .string{border-color:#6b4650}
+/* 小屋：房子本身也描边；墙上的家具垫小搁板；手画家具不再带表情的投影 */
+.room .win2{box-shadow:0 0 0 2px #6b4650,inset 0 0 0 2px #6b4650,0 0 40px 10px rgba(255,240,190,.8)}
+.room .shelfw{border:2px solid #6b4650;box-shadow:0 8px 8px rgba(120,60,90,.2)}
+.room .shelfw::after{content:"";position:absolute;left:-2px;right:-2px;top:108px;height:16px;border-radius:8px;background:#e0b98a;border:2px solid #6b4650;box-shadow:0 8px 8px rgba(120,60,90,.2)}
+.room .counter{box-shadow:0 0 0 2px #6b4650,14px 0 18px rgba(120,60,90,.18)}
+.room .rug{box-shadow:0 0 0 2px #6b4650}
+.room .slot.drawn span{display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 4px 4px rgba(120,60,90,.18))}
+.room .slot.drawn:not(.wall) span{position:absolute;bottom:-30px;left:50%;transform:translateX(-50%)}
+.room .slot.wall span{position:relative}
+.wshelf{display:block;width:118px;height:13px;margin-top:-10px;border-radius:7px;background:#e0b98a;border:2px solid #6b4650;box-shadow:0 6px 6px rgba(120,60,90,.18)}
+/* 装车：左边加车头，轮子整圈露出来 */
+.truckbox{position:relative;padding:0 20px 0 132px}
+.truckbox::before{content:"";position:absolute;left:22px;bottom:20px;width:118px;height:112px;border-radius:40px 16px 10px 10px;background:linear-gradient(#ffb3c6,#f07aa0);border:3px solid #6b4650;box-shadow:0 8px 12px rgba(120,70,30,.22)}
+.truckbox::after{content:"";position:absolute;left:38px;bottom:84px;width:62px;height:34px;border-radius:22px 8px 6px 6px;background:linear-gradient(#e3f6ff,#bfe6fb);border:3px solid #6b4650}
+.wheels{position:relative;z-index:2;margin-top:-18px;margin-left:-104px;padding:0 50px 0 0}
+.wheels i{width:52px;height:52px;border:3px solid #6b4650;background:radial-gradient(circle,#fff 0 20%,#8c7482 22% 70%,#6f5a66 72%)}
+body.turned .hp-chip{font-size:30px;padding:10px 20px}
+.room .slot.drawn[data-slot="1"]{left:566px!important}.room .slot.drawn[data-slot="0"]{left:96px!important}
 
 </style>
 </head>
@@ -4927,7 +4945,7 @@ window.V = {
       [36, 50, 64].map(x => '<rect x="' + (x - 3) + '" y="16" width="6" height="17" rx="2" fill="' + (x === 50 ? '#9cc9ff' : '#ffd166') + '"/><path d="M' + x + ' 6 Q' + (x + 5) + ' 12 ' + x + ' 15 Q' + (x - 5) + ' 12 ' + x + ' 6z" fill="#ffb84d"/>').join('') +
       '<circle cx="26" cy="80" r="3.5" fill="#ff5c7a"/><circle cx="50" cy="82" r="3.5" fill="#ff5c7a"/><circle cx="74" cy="80" r="3.5" fill="#ff5c7a"/>' + hi(30, 40, 5, 3),
     rm_lolli: '<rect x="47" y="52" width="6" height="44" rx="3" fill="#fff4f8"/><circle cx="50" cy="34" r="28" fill="#ffd0dc"/>' +
-      '<path d="M50 34 m0 -4 a4 4 0 1 1 -4 4 a8 8 0 1 1 8 -8 a12 12 0 1 1 -12 12 a16 16 0 1 1 16 -16 a20 20 0 1 1 -20 20" fill="none" stroke="#ff6f8f" stroke-width="5" stroke-linecap="round"/>' +
+      '<path d="M50 34 m0 -4 a4 4 0 1 1 -4 4 a8 8 0 1 1 8 -8 a12 12 0 1 1 -12 12 a16 16 0 1 1 16 -16 a20 20 0 1 1 -20 20" fill="none" stroke="#ff6f8f" stroke-width="3.4" stroke-linecap="round"/>' +
       '<path d="M44 58 Q50 64 56 58 L58 66 Q50 62 42 66z" fill="#9cc9ff"/>' + hi(38, 20, 7, 4)
   });
   PIC.rm_slice = ITEM.cake;
@@ -5680,7 +5698,7 @@ window.V = {
 
       function show() {
         needle.style.transform = 'rotate(' + (g / 3000 * 360) + 'deg)';
-        const k = Math.min(1, g / 2400), w = 36 + 70 * k, top = 46 - (g ? 10 + 62 * k : 0);
+        const k = Math.min(1, g / 2400), w = 36 + 70 * k, top = 46 - (g ? (window.Ink ? 22 + 72 * k : 10 + 62 * k) : 0);   // 彩虹谷：配料堆高一点，别被托盘边挡住
         mound.setAttribute('d', g ? 'M' + (190 - w) + ' 46 Q190 ' + top + ' ' + (190 + w) + ' 46 Z' : '');
       }
       function add(d) { g = Math.max(0, Math.min(MAX, g + d)); show(); }
@@ -7679,6 +7697,8 @@ window.V = {
   };
   const SLOTS = [[80, 462], [604, 470], [128, 330], [330, 96], [600, 300]];
   /* 彩虹谷有手画的家具和点心（Art.pic('rm_…')），星糖小镇没有，继续用表情 */
+  /* 手画家具按种类给大小；挂在墙上的槽位（2、3、4 号）放大件时缩小一点，脚下垫一块小搁板（灯笼本来就是挂的，不垫） */
+  const SIZE = { sofa: 134, piano: 134, clock: 118, mirror: 104, plant: 94, basket: 94, teddy: 96, lantern: 96 }, WALLSLOT = [false, false, true, true, true];
   const pic = (k, e, px) => (window.Art && window.Art.pic && window.Art.pic('rm_' + k, px)) || e;
 
   App.screens.room = function (tabArg) {
@@ -7711,7 +7731,9 @@ window.V = {
       SLOTS.forEach((p, i) => {
         const id = S.placed[i], item = ITEMS.find(x => x.id === id);
         const free = !item && S.owned.some(o => !placedSlot(o));
-        const b = h('button', { class: 'slot' + (free ? ' open' : ''), 'data-slot': i, style: 'left:' + p[0] + 'px;top:' + p[1] + 'px' }, item ? h('span', { html: pic(item.id, item.e, 80) }) : null);
+        const drawn = item && window.Art, wall = WALLSLOT[i], px = drawn ? (wall ? Math.min(SIZE[item.id] || 90, 100) : SIZE[item.id] || 90) : 80;
+        const b = h('button', { class: 'slot' + (free ? ' open' : '') + (drawn ? ' drawn' + (wall ? ' wall' : '') : ''), 'data-slot': i, style: 'left:' + p[0] + 'px;top:' + p[1] + 'px' },
+          item ? h('span', { html: pic(item.id, item.e, px) + (drawn && wall && item.id !== 'lantern' ? '<i class="wshelf"></i>' : '') }) : null);
         b.onclick = () => {
           if (item) { delete S.placed[i]; sfx.tap(); }
           else { const spare = S.owned.find(o => !placedSlot(o)); if (!spare) return; S.placed[i] = spare; sfx.pop(); played(); }

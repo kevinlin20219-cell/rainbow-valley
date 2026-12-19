@@ -19,6 +19,8 @@
   };
   const SLOTS = [[80, 462], [604, 470], [128, 330], [330, 96], [600, 300]];
   /* 彩虹谷有手画的家具和点心（Art.pic('rm_…')），星糖小镇没有，继续用表情 */
+  /* 手画家具按种类给大小；挂在墙上的槽位（2、3、4 号）放大件时缩小一点，脚下垫一块小搁板（灯笼本来就是挂的，不垫） */
+  const SIZE = { sofa: 134, piano: 134, clock: 118, mirror: 104, plant: 94, basket: 94, teddy: 96, lantern: 96 }, WALLSLOT = [false, false, true, true, true];
   const pic = (k, e, px) => (window.Art && window.Art.pic && window.Art.pic('rm_' + k, px)) || e;
 
   App.screens.room = function (tabArg) {
@@ -51,7 +53,9 @@
       SLOTS.forEach((p, i) => {
         const id = S.placed[i], item = ITEMS.find(x => x.id === id);
         const free = !item && S.owned.some(o => !placedSlot(o));
-        const b = h('button', { class: 'slot' + (free ? ' open' : ''), 'data-slot': i, style: 'left:' + p[0] + 'px;top:' + p[1] + 'px' }, item ? h('span', { html: pic(item.id, item.e, 80) }) : null);
+        const drawn = item && window.Art, wall = WALLSLOT[i], px = drawn ? (wall ? Math.min(SIZE[item.id] || 90, 100) : SIZE[item.id] || 90) : 80;
+        const b = h('button', { class: 'slot' + (free ? ' open' : '') + (drawn ? ' drawn' + (wall ? ' wall' : '') : ''), 'data-slot': i, style: 'left:' + p[0] + 'px;top:' + p[1] + 'px' },
+          item ? h('span', { html: pic(item.id, item.e, px) + (drawn && wall && item.id !== 'lantern' ? '<i class="wshelf"></i>' : '') }) : null);
         b.onclick = () => {
           if (item) { delete S.placed[i]; sfx.tap(); }
           else { const spare = S.owned.find(o => !placedSlot(o)); if (!spare) return; S.placed[i] = spare; sfx.pop(); played(); }

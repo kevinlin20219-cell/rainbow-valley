@@ -343,7 +343,7 @@
       [36, 50, 64].map(x => '<rect x="' + (x - 3) + '" y="16" width="6" height="17" rx="2" fill="' + (x === 50 ? '#9cc9ff' : '#ffd166') + '"/><path d="M' + x + ' 6 Q' + (x + 5) + ' 12 ' + x + ' 15 Q' + (x - 5) + ' 12 ' + x + ' 6z" fill="#ffb84d"/>').join('') +
       '<circle cx="26" cy="80" r="3.5" fill="#ff5c7a"/><circle cx="50" cy="82" r="3.5" fill="#ff5c7a"/><circle cx="74" cy="80" r="3.5" fill="#ff5c7a"/>' + hi(30, 40, 5, 3),
     rm_lolli: '<rect x="47" y="52" width="6" height="44" rx="3" fill="#fff4f8"/><circle cx="50" cy="34" r="28" fill="#ffd0dc"/>' +
-      '<path d="M50 34 m0 -4 a4 4 0 1 1 -4 4 a8 8 0 1 1 8 -8 a12 12 0 1 1 -12 12 a16 16 0 1 1 16 -16 a20 20 0 1 1 -20 20" fill="none" stroke="#ff6f8f" stroke-width="5" stroke-linecap="round"/>' +
+      '<path d="M50 34 m0 -4 a4 4 0 1 1 -4 4 a8 8 0 1 1 8 -8 a12 12 0 1 1 -12 12 a16 16 0 1 1 16 -16 a20 20 0 1 1 -20 20" fill="none" stroke="#ff6f8f" stroke-width="3.4" stroke-linecap="round"/>' +
       '<path d="M44 58 Q50 64 56 58 L58 66 Q50 62 42 66z" fill="#9cc9ff"/>' + hi(38, 20, 7, 4)
   });
   PIC.rm_slice = ITEM.cake;

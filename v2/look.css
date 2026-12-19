@@ -94,3 +94,21 @@ body.turned .hp-go{font-size:28px;padding:14px 30px}
 .wheels i{border:3px solid #6b4650}
 .bead{border:2px solid #6b4650;box-sizing:border-box}
 .string{border-color:#6b4650}
+/* 小屋：房子本身也描边；墙上的家具垫小搁板；手画家具不再带表情的投影 */
+.room .win2{box-shadow:0 0 0 2px #6b4650,inset 0 0 0 2px #6b4650,0 0 40px 10px rgba(255,240,190,.8)}
+.room .shelfw{border:2px solid #6b4650;box-shadow:0 8px 8px rgba(120,60,90,.2)}
+.room .shelfw::after{content:"";position:absolute;left:-2px;right:-2px;top:108px;height:16px;border-radius:8px;background:#e0b98a;border:2px solid #6b4650;box-shadow:0 8px 8px rgba(120,60,90,.2)}
+.room .counter{box-shadow:0 0 0 2px #6b4650,14px 0 18px rgba(120,60,90,.18)}
+.room .rug{box-shadow:0 0 0 2px #6b4650}
+.room .slot.drawn span{display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 4px 4px rgba(120,60,90,.18))}
+.room .slot.drawn:not(.wall) span{position:absolute;bottom:-30px;left:50%;transform:translateX(-50%)}
+.room .slot.wall span{position:relative}
+.wshelf{display:block;width:118px;height:13px;margin-top:-10px;border-radius:7px;background:#e0b98a;border:2px solid #6b4650;box-shadow:0 6px 6px rgba(120,60,90,.18)}
+/* 装车：左边加车头，轮子整圈露出来 */
+.truckbox{position:relative;padding:0 20px 0 132px}
+.truckbox::before{content:"";position:absolute;left:22px;bottom:20px;width:118px;height:112px;border-radius:40px 16px 10px 10px;background:linear-gradient(#ffb3c6,#f07aa0);border:3px solid #6b4650;box-shadow:0 8px 12px rgba(120,70,30,.22)}
+.truckbox::after{content:"";position:absolute;left:38px;bottom:84px;width:62px;height:34px;border-radius:22px 8px 6px 6px;background:linear-gradient(#e3f6ff,#bfe6fb);border:3px solid #6b4650}
+.wheels{position:relative;z-index:2;margin-top:-18px;margin-left:-104px;padding:0 50px 0 0}
+.wheels i{width:52px;height:52px;border:3px solid #6b4650;background:radial-gradient(circle,#fff 0 20%,#8c7482 22% 70%,#6f5a66 72%)}
+body.turned .hp-chip{font-size:30px;padding:10px 20px}
+.room .slot.drawn[data-slot="1"]{left:566px!important}.room .slot.drawn[data-slot="0"]{left:96px!important}
