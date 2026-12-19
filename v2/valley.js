@@ -811,3 +811,79 @@
     if (!S.seen.stall) { S.seen.stall = 1; App.save(); setTimeout(() => dialog([{ who: 'pig', t: '想摆几个、卖多少钱，都由你定。' }, { who: 'pig', t: '太贵没人买，太便宜赚得少。试试看！' }]), 300); }
   };
 })();
+
+/* ───── 手画小图标：把画面上的系统表情（金币、星星、按钮图标等）换成同一套可可色描边的手画图 ─────
+   只在彩虹谷加载；新出现的文字才处理，平时没有任何开销 */
+(function () {
+  'use strict';
+  const L = '#6b4650', S = ' stroke="' + L + '" stroke-width="2" stroke-linejoin="round"';
+  const star = (cx, cy, R, r) => { let d = ''; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r : R; d += (i ? 'L' : 'M') + (cx + q * Math.cos(a)).toFixed(2) + ' ' + (cy + q * Math.sin(a)).toFixed(2); } return d + 'Z'; };
+  const spark = (x, y, R) => 'M' + x + ' ' + (y - R) + 'Q' + x + ' ' + y + ' ' + (x + R) + ' ' + y + 'Q' + x + ' ' + y + ' ' + x + ' ' + (y + R) + 'Q' + x + ' ' + y + ' ' + (x - R) + ' ' + y + 'Q' + x + ' ' + y + ' ' + x + ' ' + (y - R) + 'Z';
+  const slash = '<path d="M6 6 L26 26" stroke="' + L + '" stroke-width="5.4" stroke-linecap="round"/><path d="M6 6 L26 26" stroke="#ff6f8f" stroke-width="2.6" stroke-linecap="round"/>';
+  const note = f => '<ellipse cx="11" cy="23" rx="5" ry="4" transform="rotate(-20 11 23)" fill="' + f + '"' + S + '/><path d="M15.4 22 V6.5" stroke="' + L + '" stroke-width="2.4" stroke-linecap="round"/><path d="M15.4 6.5 q8 1.5 9 9.5 q-3.5 -4.5 -9 -4.5z" fill="' + f + '"' + S + '/>';
+  const bell = f => '<circle cx="16" cy="25.4" r="2.8" fill="' + f + '"' + S + '/><path d="M16 5.5 c-5.6 0 -8.2 4 -8.2 9 v5 l-3 3.6 h22.4 l-3 -3.6 v-5 c0 -5 -2.6 -9 -8.2 -9z" fill="' + f + '"' + S + '/><circle cx="16" cy="4.6" r="1.7" fill="' + f + '"' + S + '/><path d="M11 12 q1 -3 3.5 -3.8" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".85"/>';
+  const HEART = 'M16 27 C6 20 3.5 15 3.5 11 a6.2 6.2 0 0 1 12.5 -2.6 a6.2 6.2 0 0 1 12.5 2.6 C28.5 15 26 20 16 27z';
+  const heart = f => '<path d="' + HEART + '" fill="' + f + '"' + S + '/><path d="M7.4 10.6 a3.4 3.4 0 0 1 3.4 -2.8" stroke="' + (f === '#fff' ? '#ffd0dc' : '#fff') + '" stroke-width="2" fill="none" stroke-linecap="round" opacity=".85"/>';
+  const I = {
+    '🪙': '<circle cx="16" cy="16" r="12.6" fill="#ffc83d"' + S + '/><circle cx="16" cy="16" r="8.8" fill="#ffdb6e" stroke="#e8a52a" stroke-width="1.6"/><path d="' + star(16, 16.6, 5.4, 2.4) + '" fill="#f5b330"/><path d="M8.6 11.4 a9.6 9.6 0 0 1 6 -4.6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".85"/>',
+    '⭐': '<path d="' + star(16, 17, 13.6, 6.3) + '" fill="#ffd34d"' + S + '/><path d="M11.5 13.8 l2.2 -1" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".9"/>',
+    '🌷': '<path d="M16 30 V18" stroke="#4fa86a" stroke-width="2.6" stroke-linecap="round"/><path d="M16 27 q-7 -1 -8 -8 q6 1 8 6z" fill="#7fd08f"' + S + '/><path d="M9 8.5 Q8.6 20.5 16 20.5 Q23.4 20.5 23 8.5 L19.6 11.8 L16 6.5 L12.4 11.8 Z" fill="#ff7aa2"' + S + '/><path d="M12 12.5 q.3 4 2.4 5.6" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".7"/>',
+    '☀': [0, 1, 2, 3, 4, 5, 6, 7].map(i => { const a = i * Math.PI / 4; return '<path d="M' + (16 + 10.5 * Math.cos(a)).toFixed(1) + ' ' + (16 + 10.5 * Math.sin(a)).toFixed(1) + ' L' + (16 + 14 * Math.cos(a)).toFixed(1) + ' ' + (16 + 14 * Math.sin(a)).toFixed(1) + '" stroke="#ffa62e" stroke-width="2.8" stroke-linecap="round"/>'; }).join('') + '<circle cx="16" cy="16" r="7.4" fill="#ffd34d"' + S + '/><circle cx="13.6" cy="13.8" r="1.8" fill="#fff" opacity=".8"/>',
+    '🔒': '<path d="M10.5 15 V11 a5.5 5.5 0 0 1 11 0 V15" fill="none" stroke="' + L + '" stroke-width="5.4"/><path d="M10.5 15 V11 a5.5 5.5 0 0 1 11 0 V15" fill="none" stroke="#e7dce2" stroke-width="2.4"/><rect x="6.5" y="14" width="19" height="14.5" rx="3.6" fill="#ffcf4a"' + S + '/><circle cx="16" cy="20" r="2.2" fill="' + L + '"/><rect x="15.1" y="20" width="1.8" height="4.6" rx=".9" fill="' + L + '"/>',
+    '💬': '<path d="M7 5 h18 a4.5 4.5 0 0 1 4.5 4.5 v9 a4.5 4.5 0 0 1 -4.5 4.5 h-10 l-6.5 5.5 v-5.5 h-1.5 a4.5 4.5 0 0 1 -4.5 -4.5 v-9 a4.5 4.5 0 0 1 4.5 -4.5z" fill="#fff"' + S + '/><circle cx="10.5" cy="14" r="2" fill="#ff8fab"/><circle cx="16" cy="14" r="2" fill="#ff8fab"/><circle cx="21.5" cy="14" r="2" fill="#ff8fab"/>',
+    '🎒': '<path d="M12 9.5 a4 4 0 0 1 8 0" fill="none" stroke="' + L + '" stroke-width="2.2"/><rect x="6.5" y="9" width="19" height="20" rx="6.5" fill="#ff9fb8"' + S + '/><path d="M7 15 q9 4 18 0" fill="none" stroke="' + L + '" stroke-width="1.6"/><rect x="10.5" y="18.5" width="11" height="7.5" rx="3" fill="#ffd0dc" stroke="' + L + '" stroke-width="1.6"/><circle cx="16" cy="16.6" r="1.3" fill="#ffcf4a" stroke="' + L + '" stroke-width="1"/>',
+    '📒': '<rect x="7" y="4" width="19" height="24.5" rx="3" fill="#8fd3a8"' + S + '/><path d="M11.4 4.5 V28" stroke="' + L + '" stroke-width="1.6"/><path d="M18.8 20 c-4.6 -3 -5.4 -5 -5.4 -6.4 a2.6 2.6 0 0 1 5.4 -.9 a2.6 2.6 0 0 1 5.4 .9 c0 1.4 -.8 3.4 -5.4 6.4z" fill="#ff8fab" stroke="' + L + '" stroke-width="1.4"/>',
+    '🔨': '<path d="M9.5 27.5 L19 14" stroke="' + L + '" stroke-width="6.2" stroke-linecap="round"/><path d="M9.5 27.5 L19 14" stroke="#d9a86c" stroke-width="3.2" stroke-linecap="round"/><rect x="12.5" y="4.5" width="15" height="7.2" rx="2" transform="rotate(35 20 8.1)" fill="#c3cde0"' + S + '/>',
+    '🎵': note('#b18cf0'),
+    '🔇': note('#d8ccd3') + slash,
+    '🔔': bell('#ffcf4a'),
+    '🔕': bell('#e3d9df') + slash,
+    '🔊': '<path d="M4.5 12 h5 l7.5 -6.5 v21 l-7.5 -6.5 h-5z" fill="#ff9fb8"' + S + '/><path d="M21 11 q3 5 0 10 M24.8 7.5 q5.4 8.5 0 17" fill="none" stroke="' + L + '" stroke-width="2.2" stroke-linecap="round"/>',
+    '💡': '<rect x="11.5" y="22.5" width="9" height="6" rx="2" fill="#c9b8c0"' + S + '/><path d="M16 3.5 a8.6 8.6 0 0 0 -5 15.6 v3.9 h10 v-3.9 a8.6 8.6 0 0 0 -5 -15.6z" fill="#fff07a"' + S + '/><path d="M13.5 19 l1.4 -4.5 l1.1 2 l1.1 -2 l1.4 4.5" fill="none" stroke="#e0a020" stroke-width="1.4" stroke-linejoin="round"/><path d="M11.2 10 q.6 -3 3.4 -4" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/>',
+    '🍽': '<path d="M5 22 a11 10 0 0 1 22 0z" fill="#e9eef7"' + S + '/><rect x="3" y="21.5" width="26" height="4" rx="2" fill="#fff"' + S + '/><circle cx="16" cy="10.6" r="2.2" fill="#ffcf4a" stroke="' + L + '" stroke-width="1.6"/><path d="M9.5 18 q1 -4 4.5 -5.4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>',
+    '⏬': '<path d="M9 6.5 l7 7 l7 -7 M9 15.5 l7 7 l7 -7" fill="none" stroke="' + L + '" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 6.5 l7 7 l7 -7 M9 15.5 l7 7 l7 -7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
+    '✨': '<path d="' + spark(13, 18, 10.5) + '" fill="#ffd34d" stroke="' + L + '" stroke-width="1.8" stroke-linejoin="round"/><path d="' + spark(24.5, 8, 5.6) + '" fill="#fff3a8" stroke="' + L + '" stroke-width="1.6" stroke-linejoin="round"/><path d="' + spark(25, 24, 3.6) + '" fill="#ffb3c6" stroke="' + L + '" stroke-width="1.4" stroke-linejoin="round"/>',
+    '🚚': '<rect x="2.5" y="8.5" width="17" height="14" rx="2.2" fill="#f3d6b3"' + S + '/><path d="M19.5 12.5 h6 l4 5 v5 h-10z" fill="#ff9fb8"' + S + '/><path d="M21.5 14.5 h3.4 l2.4 3 h-5.8z" fill="#dff3ff" stroke="' + L + '" stroke-width="1.4"/><circle cx="8.5" cy="24" r="3.4" fill="#8c7482"' + S + '/><circle cx="23.5" cy="24" r="3.4" fill="#8c7482"' + S + '/>',
+    '↩': '<path d="M7.5 13 h11.5 a6.5 6.5 0 0 1 0 13 h-6 M12.5 7.5 L7 13 L12.5 18.5" fill="none" stroke="' + L + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
+    '🗑': '<path d="M13 7 v-2.2 h6 V7" fill="none" stroke="' + L + '" stroke-width="2"/><path d="M8 11 h16 l-1.5 15.5 a2.2 2.2 0 0 1 -2.2 2 h-8.6 a2.2 2.2 0 0 1 -2.2 -2z" fill="#e3d9df"' + S + '/><rect x="5.5" y="7" width="21" height="4" rx="2" fill="#c9b8c0"' + S + '/><path d="M13 15 v9 M19 15 v9" stroke="' + L + '" stroke-width="1.6" stroke-linecap="round"/>',
+    '🏠': '<rect x="7" y="13.5" width="18" height="15" rx="1.5" fill="#fff3e2"' + S + '/><path d="M3.5 15.5 L16 5 L28.5 15.5" fill="#ff8fab"' + S + ' stroke-linecap="round"/><rect x="13.5" y="19.5" width="5" height="9" rx="2.5" fill="#d9a86c" stroke="' + L + '" stroke-width="1.6"/>',
+    '🪑': '<path d="M10 21 V29 M22 21 V29" stroke="' + L + '" stroke-width="2.6" stroke-linecap="round"/><rect x="9" y="4" width="14" height="13.5" rx="4.5" fill="#ffb3c6"' + S + '/><rect x="6.5" y="16" width="19" height="5.5" rx="2.75" fill="#ff8fab"' + S + '/>',
+    '🎨': '<path d="M16 4 C8 4 4 10 4 16 c0 6.5 5 12 12 12 c2.5 0 3.2 -2 2 -3.6 c-1.4 -2 0 -4 2.6 -4 h3 c3 0 4.4 -2 4.4 -5 C28 8.6 22.5 4 16 4z" fill="#ffe7bd"' + S + '/><circle cx="10" cy="13" r="2.5" fill="#ff6f8f" stroke="' + L + '" stroke-width="1.2"/><circle cx="15.5" cy="8.6" r="2.5" fill="#ffcf4a" stroke="' + L + '" stroke-width="1.2"/><circle cx="22" cy="10" r="2.5" fill="#6ccf8e" stroke="' + L + '" stroke-width="1.2"/><circle cx="10.5" cy="20" r="2.5" fill="#7ab6ff" stroke="' + L + '" stroke-width="1.2"/>',
+    '🎀': '<path d="M14.5 18 l-5 10 l3.8 -1.4 l1.8 2.6 l2.2 -10z M17.5 18 l5 10 l-3.8 -1.4 l-1.8 2.6 l-2.2 -10z" fill="#ff6f8f"' + S + '/><path d="M16 15 C10 6 3.5 8 4 15 C4.5 22 10.5 22 16 15z M16 15 C22 6 28.5 8 28 15 C27.5 22 21.5 22 16 15z" fill="#ff8fab"' + S + '/><rect x="13" y="11.5" width="6" height="7.5" rx="2.6" fill="#ff6f8f"' + S + '/>',
+    '👑': '<path d="M5.5 24 L4 10.5 L10.6 16 L16 6 L21.4 16 L28 10.5 L26.5 24z" fill="#ffcf4a"' + S + '/><rect x="5" y="22.5" width="22" height="5" rx="1.6" fill="#ffb52e"' + S + '/><circle cx="16" cy="25" r="1.7" fill="#ff6f8f"/><circle cx="10" cy="25" r="1.4" fill="#7ab6ff"/><circle cx="22" cy="25" r="1.4" fill="#7ab6ff"/><circle cx="16" cy="6" r="1.8" fill="#fff" stroke="' + L + '" stroke-width="1.2"/>',
+    '👗': '<path d="M12.2 3.5 v5.5 M19.8 3.5 v5.5" stroke="' + L + '" stroke-width="2" stroke-linecap="round"/><path d="M11.5 8.5 h9 l-1.6 5 l7 13 a1.8 1.8 0 0 1 -1.6 2.5 h-16.6 a1.8 1.8 0 0 1 -1.6 -2.5 l7 -13z" fill="#ff9fb8"' + S + '/><path d="M10.6 13.5 h10.8" stroke="' + L + '" stroke-width="1.6"/><circle cx="16" cy="13.5" r="1.8" fill="#ffcf4a" stroke="' + L + '" stroke-width="1.2"/>',
+    '❤': heart('#ff6f8f'),
+    '💗': heart('#ff8fab'),
+    '🤍': heart('#fff'),
+    '💕': '<path d="' + HEART.replace('M16 27', 'M12 27') + '" transform="translate(-2 2) scale(.8)" fill="#ff8fab"' + S + '/><path d="' + HEART + '" transform="translate(12 -1) scale(.6)" fill="#ff6f8f"' + S + '/>',
+    '🔥': '<path d="M16 29 c-6.5 0 -10 -4.4 -10 -9.6 c0 -5.4 4.4 -8 5 -13.4 c3.2 2 4.6 4.8 4.6 7.4 c1.2 -1.4 1.8 -3.4 1.6 -5.4 c4.6 3.2 8.8 7.6 8.8 12.2 c0 5.2 -3.4 8.8 -10 8.8z" fill="#ff8a3d"' + S + '/><path d="M16 29 c-3 0 -5 -2 -5 -4.6 c0 -2.8 2.4 -4.2 3 -7 c3.4 2 7 4.6 7 7.6 c0 2.4 -2 4 -5 4z" fill="#ffd34d"/>',
+    '👜': '<path d="M11 13.5 a5 6.5 0 0 1 10 0" fill="none" stroke="' + L + '" stroke-width="2.4"/><path d="M5.5 13 h21 l-2 14 a2.2 2.2 0 0 1 -2.2 2 h-12.6 a2.2 2.2 0 0 1 -2.2 -2z" fill="#c9a0f0"' + S + '/><path d="M6.3 18 h19.4" stroke="' + L + '" stroke-width="1.6"/><rect x="14" y="16.4" width="4" height="3.6" rx="1" fill="#ffcf4a" stroke="' + L + '" stroke-width="1.2"/>'
+  };
+  const KEYS = Object.keys(I).sort((a, b) => b.length - a.length);
+  const RE = new RegExp('(' + KEYS.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')\\uFE0F?', 'g');
+  const TEST = new RegExp(RE.source);
+  const proto = {};
+  /* 每个图标只占一个 <img>（数据地址里的 svg），画面元素不增加 */
+  const make = k => { if (!proto[k]) { const t = document.createElement('img'); t.className = 'vi'; t.alt = ''; t.draggable = false; t.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -1 34 34">' + I[k] + '</svg>'); proto[k] = t; } return proto[k].cloneNode(false); };
+  const SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, INPUT: 1, OPTION: 1, TITLE: 1 };
+  function fix(tn) {
+    const p = tn.parentNode;
+    if (!p || p.namespaceURI !== 'http://www.w3.org/1999/xhtml' || SKIP[p.nodeName] || !TEST.test(tn.data)) return;
+    const parts = tn.data.split(RE), frag = document.createDocumentFragment();
+    for (let i = 0; i < parts.length; i++) { const s = parts[i]; if (!s) continue; if (i % 2) frag.append(make(s.replace(/\uFE0F/g, ''))); else frag.append(document.createTextNode(s)); }
+    p.replaceChild(frag, tn);
+  }
+  function scan(node) {
+    if (node.nodeType === 3) return fix(node);
+    if (node.nodeType !== 1 || node.namespaceURI !== 'http://www.w3.org/1999/xhtml') return;
+    if (!TEST.test(node.textContent)) return;
+    const w = document.createTreeWalker(node, NodeFilter.SHOW_TEXT), list = [];
+    while (w.nextNode()) if (TEST.test(w.currentNode.data)) list.push(w.currentNode);
+    list.forEach(fix);
+  }
+  App.icon = k => (I[k] ? make(k).outerHTML : k);
+  scan(document.body);
+  new MutationObserver(recs => {
+    for (const r of recs) { if (r.type === 'characterData') fix(r.target); else for (const n of r.addedNodes) scan(n); }
+  }).observe(document.body, { childList: true, subtree: true, characterData: true });
+})();

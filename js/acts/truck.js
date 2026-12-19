@@ -6,8 +6,9 @@
 
   function gauge(total, mark) {
     let s = '<svg width="690" height="70" viewBox="-20 0 690 70">' +
-      '<rect x="0" y="6" width="' + W + '" height="24" rx="12" fill="#fff" stroke="#f1d9a6" stroke-width="2"/>' +
-      '<rect x="0" y="6" width="' + Math.max(0, total * PX) + '" height="24" rx="12" fill="url(#loadG)" style="transition:width .25s"/>';
+      '<rect x="0" y="6" width="' + W + '" height="24" rx="12" fill="#fff" stroke="' + (window.Ink ? '#6b4650' : '#f1d9a6') + '" stroke-width="2"/>' +
+      '<rect x="0" y="6" width="' + Math.max(0, total * PX) + '" height="24" rx="12" fill="url(#loadG)" style="transition:width .25s"/>' +
+      (window.Ink ? '<rect x="0" y="6" width="' + W + '" height="24" rx="12" fill="none" stroke="#6b4650" stroke-width="2"/>' : '');
     for (let kg = 0; kg <= Logic.TRUCK_MAX; kg += 100) {
       const x = kg * PX, ton = kg % 1000 === 0, half = kg % 500 === 0;
       s += '<line x1="' + x + '" y1="30" x2="' + x + '" y2="' + (ton ? 46 : half ? 40 : 36) + '" stroke="' + (ton ? '#e85d8a' : '#b98a3a') + '" stroke-width="' + (ton ? 3 : 1.5) + '"/>';
