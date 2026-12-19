@@ -295,6 +295,58 @@
     '<path d="M138 6 Q150 -4 162 6 Q160 20 150 18 Q140 20 138 6z" fill="#ffe08a"/>' + [70, 110, 150, 190, 230].map((x, i) => '<circle cx="' + x + '" cy="' + (36 - (i === 2 ? 10 : i % 2 ? 6 : 0)) + '" r="5" fill="' + ['#ff6b81', '#ffd32a', '#7bed9f', '#48dbfb', '#ff9f43'][i] + '"/>').join('') +
     '<path d="M100 120 Q150 88 200 120" fill="#fff" opacity=".7"/><circle cx="150" cy="84" r="16" fill="#fff8c9" opacity=".9"/>';
 
+  /* 小屋里的家具和点心（原来是系统表情，换成同一套可可色描边的手画） */
+  Object.assign(PIC, {
+    rm_plant: sh(50, 93, 26) + '<path d="M50 56 Q28 52 20 30 Q40 30 50 50z" fill="#7fd49a"/><path d="M50 56 Q72 52 80 30 Q60 30 50 50z" fill="#69c98a"/><path d="M50 58 Q44 34 52 10 Q64 32 50 58z" fill="#8fe0a8"/>' +
+      '<path d="M50 52 V60" stroke="#4e9f6a" stroke-width="3"/><path d="M28 58 H72 L66 90 Q65 93 61 93 H39 Q35 93 34 90z" fill="#e8916a"/><rect x="24" y="54" width="52" height="11" rx="5" fill="#f2a37c"/>' + hi(36, 72, 4, 9, 0) + hi(40, 30, 6, 3, -40),
+    rm_basket: sh(50, 92, 38) + '<path d="M22 46 Q22 12 50 12 Q78 12 78 46" fill="none" stroke="#6b4650" stroke-width="9"/><path d="M22 46 Q22 12 50 12 Q78 12 78 46" fill="none" stroke="#e0a86a" stroke-width="5"/>' +
+      '<circle cx="36" cy="42" r="10" fill="#ff6f8f"/><circle cx="52" cy="38" r="11" fill="#ffd166"/><circle cx="66" cy="43" r="9" fill="#ff8fab"/>' +
+      '<path d="M10 44 H90 L80 86 Q78 90 72 90 H28 Q22 90 20 86z" fill="#e9b97a"/>' + [56, 68, 80].map(y => '<path d="M14 ' + y + ' H86" stroke="#c48a4c" stroke-width="3" opacity=".7"/>').join('') +
+      '<path d="M10 44 H90 L88 52 H12z" fill="#fff1f5"/><path d="M14 52 L20 58 L26 52 L32 58 L38 52 L44 58 L50 52 L56 58 L62 52 L68 58 L74 52 L80 58 L86 52" fill="none" stroke="#ff8fab" stroke-width="2.5"/>',
+    rm_teddy: sh(50, 94, 30) + '<circle cx="30" cy="22" r="10" fill="#c98b5a"/><circle cx="70" cy="22" r="10" fill="#c98b5a"/><ellipse cx="50" cy="74" rx="26" ry="20" fill="#d9995f"/>' +
+      '<ellipse cx="28" cy="88" rx="11" ry="8" fill="#c98b5a"/><ellipse cx="72" cy="88" rx="11" ry="8" fill="#c98b5a"/><ellipse cx="25" cy="68" rx="8" ry="12" fill="#c98b5a" transform="rotate(25 25 68)"/><ellipse cx="75" cy="68" rx="8" ry="12" fill="#c98b5a" transform="rotate(-25 75 68)"/>' +
+      '<circle cx="50" cy="38" r="22" fill="#e0a56c"/><circle class="ni" cx="30" cy="22" r="5" fill="#f2c9a2"/><circle class="ni" cx="70" cy="22" r="5" fill="#f2c9a2"/><ellipse class="ni" cx="50" cy="46" rx="10" ry="7.5" fill="#f6dcc0"/>' +
+      '<circle cx="42" cy="36" r="3" fill="#5a4350"/><circle cx="58" cy="36" r="3" fill="#5a4350"/><ellipse cx="50" cy="43" rx="3.4" ry="2.4" fill="#5a4350"/><path d="M46 49 q4 3 8 0" stroke="#5a4350" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+      '<path d="M50 80 C42 72 40 64 46 62 C49 61 50 64 50 64 C50 64 51 61 54 62 C60 64 58 72 50 80z" fill="#ff8fab"/><path d="M36 54 Q50 62 64 54 L62 60 Q50 66 38 60z" fill="#ff8fab"/>' + hi(42, 26, 6, 3),
+    rm_lantern: '<path d="M50 2 V12" stroke="#6b4650" stroke-width="3"/><rect x="36" y="10" width="28" height="9" rx="3" fill="#f2c14e"/><ellipse cx="50" cy="48" rx="34" ry="30" fill="#ff6b6b"/>' +
+      '<path d="M50 18 Q30 48 50 78 M50 18 Q70 48 50 78 M50 18 Q16 48 50 78 M50 18 Q84 48 50 78" fill="none" stroke="#e0474f" stroke-width="2.5"/><rect x="36" y="76" width="28" height="9" rx="3" fill="#f2c14e"/>' +
+      '<path d="M44 85 V98 M50 85 V100 M56 85 V98" stroke="#f2c14e" stroke-width="3" stroke-linecap="round"/><ellipse cx="50" cy="48" rx="18" ry="15" fill="#fff3b0" opacity=".35"/>' + hi(32, 36, 6, 10, 20),
+    rm_sofa: sh(50, 92, 44) + '<rect x="14" y="26" width="72" height="40" rx="16" fill="#ff9fb8"/><rect x="18" y="52" width="64" height="22" rx="9" fill="#ffc0d0"/>' +
+      '<rect x="4" y="42" width="20" height="38" rx="10" fill="#ff8fab"/><rect x="76" y="42" width="20" height="38" rx="10" fill="#ff8fab"/><rect x="12" y="74" width="76" height="10" rx="5" fill="#ff8fab"/>' +
+      '<rect x="16" y="83" width="7" height="9" rx="2" fill="#b97a4e"/><rect x="77" y="83" width="7" height="9" rx="2" fill="#b97a4e"/><path d="M50 30 V52" stroke="#f07aa0" stroke-width="2.5"/>' +
+      '<circle cx="32" cy="40" r="2.4" fill="#f07aa0"/><circle cx="68" cy="40" r="2.4" fill="#f07aa0"/>' + hi(30, 34, 8, 3, -8),
+    rm_clock: sh(50, 94, 28) + '<path d="M22 92 V44 Q22 12 50 12 Q78 12 78 44 V92z" fill="#c98b5a"/><path d="M28 92 V46 Q28 20 50 20 Q72 20 72 46 V92z" fill="#e0a56c"/>' +
+      '<circle cx="50" cy="46" r="18" fill="#fffaf0"/>' + [0, 1, 2, 3].map(i => '<circle cx="' + (50 + 13 * Math.cos(i * Math.PI / 2)).toFixed(1) + '" cy="' + (46 + 13 * Math.sin(i * Math.PI / 2)).toFixed(1) + '" r="1.8" fill="#6b4650"/>').join('') +
+      '<path d="M50 46 V36 M50 46 L58 50" stroke="#6b4650" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="46" r="2.5" fill="#ff6f8f"/>' +
+      '<path d="M50 66 V80" stroke="#b97a4e" stroke-width="2"/><circle cx="50" cy="82" r="5" fill="#f2c14e"/><circle cx="50" cy="8" r="5" fill="#f2c14e"/>' + hi(36, 28, 4, 8, 20),
+    rm_mirror: sh(50, 95, 24) + '<path d="M40 94 L44 72 H56 L60 94z" fill="#e0a56c"/><ellipse cx="50" cy="40" rx="30" ry="36" fill="#f2c14e"/><ellipse cx="50" cy="40" rx="23" ry="29" fill="#cdeefc"/>' +
+      '<path d="M34 30 L46 18 M36 42 L56 22" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".85"/><circle cx="50" cy="6" r="5" fill="#ff8fab"/><circle cx="22" cy="40" r="3.5" fill="#ff8fab"/><circle cx="78" cy="40" r="3.5" fill="#ff8fab"/>',
+    rm_piano: sh(50, 94, 42) + '<path d="M10 90 V30 Q10 16 24 16 H76 Q90 16 90 30 V90z" fill="#ffb3c6"/><rect x="10" y="50" width="80" height="12" rx="3" fill="#fff"/>' +
+      [17, 27, 37, 47, 57, 67, 77].map(x => '<path d="M' + (x + 5) + ' 50 V62" stroke="#e8d5dc" stroke-width="1.5"/>').join('') +
+      [20, 30, 50, 60, 70].map(x => '<rect class="ni" x="' + (x + 1.5) + '" y="50" width="5" height="7" rx="1" fill="#5a4350"/>').join('') +
+      '<rect x="22" y="24" width="56" height="20" rx="6" fill="#ffd6e1"/><path d="M34 40 V30 l8 -2 V38" fill="none" stroke="#c0607a" stroke-width="2.5" stroke-linecap="round"/><circle cx="32" cy="40" r="3" fill="#c0607a"/><circle cx="40" cy="38" r="3" fill="#c0607a"/>' +
+      '<rect x="14" y="82" width="8" height="10" rx="2" fill="#e07a9a"/><rect x="78" y="82" width="8" height="10" rx="2" fill="#e07a9a"/>' + hi(22, 22, 8, 3, -5),
+    rm_sun: '<g>' + Array.from({ length: 8 }, (_, i) => { const a = i * Math.PI / 4; return '<path d="M' + (40 + 22 * Math.cos(a)).toFixed(1) + ' ' + (40 + 22 * Math.sin(a)).toFixed(1) + ' L' + (40 + 31 * Math.cos(a)).toFixed(1) + ' ' + (40 + 31 * Math.sin(a)).toFixed(1) + '" stroke="#ffc94d" stroke-width="5" stroke-linecap="round"/>'; }).join('') + '</g>' +
+      '<circle cx="40" cy="40" r="17" fill="#ffd966"/><path d="M34 86 Q20 86 22 74 Q24 64 36 66 Q40 54 54 56 Q66 58 66 68 Q80 66 82 76 Q84 86 70 86z" fill="#fff"/>' + hi(34, 34, 5, 3),
+    rm_cupcake: sh(50, 94, 28) + '<path d="M26 56 H74 L66 92 H34z" fill="#ff9fb8"/>' + [36, 44, 52, 60].map(x => '<path d="M' + x + ' 58 L' + (x - 2) + ' 90" stroke="#ffd0dc" stroke-width="3"/>').join('') +
+      '<path d="M22 58 Q14 48 26 42 Q24 30 38 30 Q44 18 56 24 Q70 22 70 34 Q84 38 78 50 Q82 60 70 60 H30 Q20 62 22 58z" fill="#fff4f8"/>' +
+      '<path d="M30 48 Q50 40 70 48" fill="none" stroke="#f7d4df" stroke-width="3" stroke-linecap="round"/><circle cx="54" cy="18" r="8" fill="#ff5c7a"/><path d="M54 10 Q58 2 64 4" fill="none" stroke="#4cc38a" stroke-width="2.5"/>' +
+      '<rect class="ni" x="36" y="38" width="5" height="2.4" rx="1" fill="#8fd6a6" transform="rotate(30 38 39)"/><rect class="ni" x="60" y="40" width="5" height="2.4" rx="1" fill="#9cc9ff" transform="rotate(-30 62 41)"/><rect class="ni" x="48" y="32" width="5" height="2.4" rx="1" fill="#ffd166"/>' + hi(52, 15, 3, 2),
+    rm_donut: sh(50, 88, 38) + '<ellipse cx="50" cy="58" rx="40" ry="28" fill="#e9b97a"/><path d="M14 52 Q14 30 50 30 Q86 30 86 52 Q84 64 74 58 Q66 66 58 60 Q50 68 42 60 Q32 66 26 58 Q16 64 14 52z" fill="#ff8fab"/>' +
+      '<ellipse cx="50" cy="50" rx="13" ry="7" fill="#c98b5a"/>' +
+      [[28, 42, 20, '#fff'], [40, 36, -30, '#ffd166'], [64, 38, 40, '#8fd6a6'], [72, 48, -20, '#9cc9ff'], [30, 52, 60, '#c9b3f5'], [60, 54, 10, '#fff']].map(q => '<rect class="ni" x="' + q[0] + '" y="' + q[1] + '" width="7" height="2.6" rx="1.2" fill="' + q[3] + '" transform="rotate(' + q[2] + ' ' + (q[0] + 3) + ' ' + (q[1] + 1) + ')"/>').join('') + hi(30, 36, 7, 3, -15),
+    rm_teapot: sh(50, 92, 34) + '<path d="M78 50 Q96 44 92 28 Q88 22 84 30 Q86 40 76 44z" fill="#9cc9ff"/><path d="M20 46 Q4 46 8 62 Q12 74 24 70" fill="none" stroke="#6b4650" stroke-width="10" stroke-linecap="round"/><path d="M20 46 Q4 46 8 62 Q12 74 24 70" fill="none" stroke="#b8d9ff" stroke-width="5" stroke-linecap="round"/>' +
+      '<ellipse cx="50" cy="62" rx="32" ry="28" fill="#b8d9ff"/><ellipse cx="50" cy="36" rx="20" ry="7" fill="#9cc9ff"/><circle cx="50" cy="26" r="6" fill="#ff8fab"/>' +
+      '<path d="M26 66 Q50 78 74 66" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/><circle cx="40" cy="58" r="4" fill="#ff8fab"/><circle cx="50" cy="62" r="4" fill="#ffd166"/><circle cx="60" cy="58" r="4" fill="#ff8fab"/>' + hi(34, 48, 8, 4),
+    rm_bday: sh(50, 94, 40) + '<rect x="12" y="58" width="76" height="32" rx="8" fill="#ffe9c9"/><rect x="24" y="32" width="52" height="28" rx="7" fill="#fff4f8"/>' +
+      '<path d="M12 64 Q20 72 28 64 Q36 72 44 64 Q52 72 60 64 Q68 72 76 64 Q84 72 88 64 V60 H12z" fill="#ff8fab"/><path d="M24 38 Q31 45 38 38 Q45 45 52 38 Q59 45 66 38 Q71 43 76 38 V34 H24z" fill="#c9b3f5"/>' +
+      [36, 50, 64].map(x => '<rect x="' + (x - 3) + '" y="16" width="6" height="17" rx="2" fill="' + (x === 50 ? '#9cc9ff' : '#ffd166') + '"/><path d="M' + x + ' 6 Q' + (x + 5) + ' 12 ' + x + ' 15 Q' + (x - 5) + ' 12 ' + x + ' 6z" fill="#ffb84d"/>').join('') +
+      '<circle cx="26" cy="80" r="3.5" fill="#ff5c7a"/><circle cx="50" cy="82" r="3.5" fill="#ff5c7a"/><circle cx="74" cy="80" r="3.5" fill="#ff5c7a"/>' + hi(30, 40, 5, 3),
+    rm_lolli: '<rect x="47" y="52" width="6" height="44" rx="3" fill="#fff4f8"/><circle cx="50" cy="34" r="28" fill="#ffd0dc"/>' +
+      '<path d="M50 34 m0 -4 a4 4 0 1 1 -4 4 a8 8 0 1 1 8 -8 a12 12 0 1 1 -12 12 a16 16 0 1 1 16 -16 a20 20 0 1 1 -20 20" fill="none" stroke="#ff6f8f" stroke-width="5" stroke-linecap="round"/>' +
+      '<path d="M44 58 Q50 64 56 58 L58 66 Q50 62 42 66z" fill="#9cc9ff"/>' + hi(38, 20, 7, 4)
+  });
+  PIC.rm_slice = ITEM.cake;
   ITEM.sugar = ITEM.sugar || PIC.sugar; ITEM.milk = ITEM.milk || PIC.milk;
   window.Art = {
     item: (id, px) => svg(px || 48, [100, 100], ITEM[id] || ''),

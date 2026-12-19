@@ -18,6 +18,8 @@
     acc: { key: 'acc', list: 'accs', goods: [['none', 0], ['necklace', 15], ['glasses', 15], ['scarf', 20], ['bag', 20], ['wand', 30], ['wings', 40]] }
   };
   const SLOTS = [[80, 462], [604, 470], [128, 330], [330, 96], [600, 300]];
+  /* 彩虹谷有手画的家具和点心（Art.pic('rm_…')），星糖小镇没有，继续用表情 */
+  const pic = (k, e, px) => (window.Art && window.Art.pic && window.Art.pic('rm_' + k, px)) || e;
 
   App.screens.room = function (tabArg) {
     const S = App.S;
@@ -40,16 +42,16 @@
     function drawRoom() {
       const w = WALLS.find(x => x.id === S.wall) || WALLS[0];
       room.innerHTML = '<div class="wall" style="background:linear-gradient(90deg,rgba(255,255,255,.35),rgba(120,60,90,.1)),repeating-linear-gradient(90deg,' + w.a + ' 0 34px,' + w.b + ' 34px 68px)"></div><div class="floor"></div>' +
-        '<div class="win2"></div><div class="it" style="left:112px;top:108px;font-size:54px;filter:none">🌤️</div><div class="shelfw"></div>' +
-        '<div class="it" style="right:210px;top:16px;font-size:50px">🧁</div><div class="it" style="right:140px;top:16px;font-size:50px">🍰</div><div class="it" style="right:70px;top:16px;font-size:50px">🍩</div>' +
-        '<div class="it" style="right:196px;top:132px;font-size:46px">🫖</div>' +
-        '<div class="rug"></div><div class="counter"></div><div class="it" style="left:284px;bottom:238px;font-size:56px">🎂</div><div class="it" style="left:420px;bottom:240px;font-size:50px">🍭</div>' +
+        '<div class="win2"></div><div class="it" style="left:112px;top:108px;font-size:54px;filter:none">' + pic('sun', '🌤️', 62) + '</div><div class="shelfw"></div>' +
+        '<div class="it" style="right:210px;top:16px;font-size:50px">' + pic('cupcake', '🧁', 58) + '</div><div class="it" style="right:140px;top:16px;font-size:50px">' + pic('slice', '🍰', 58) + '</div><div class="it" style="right:70px;top:16px;font-size:50px">' + pic('donut', '🍩', 58) + '</div>' +
+        '<div class="it" style="right:196px;top:132px;font-size:46px">' + pic('teapot', '🫖', 54) + '</div>' +
+        '<div class="rug"></div><div class="counter"></div><div class="it" style="left:284px;bottom:238px;font-size:56px">' + pic('bday', '🎂', 64) + '</div><div class="it" style="left:420px;bottom:240px;font-size:50px">' + pic('lolli', '🍭', 58) + '</div>' +
         '<div class="beam"></div><div class="bunwrap" style="left:236px;bottom:28px">' + bunny({ w: 104, cls: 'jumper' }) + '</div>' +
         '<div class="it" style="left:372px;bottom:40px;font-size:64px;animation:bob 2.2s ease-in-out infinite">' + (App.CAST.cat.art || '🐱') + '</div>';     // 彩虹谷里用手画的团子
       SLOTS.forEach((p, i) => {
         const id = S.placed[i], item = ITEMS.find(x => x.id === id);
         const free = !item && S.owned.some(o => !placedSlot(o));
-        const b = h('button', { class: 'slot' + (free ? ' open' : ''), 'data-slot': i, style: 'left:' + p[0] + 'px;top:' + p[1] + 'px' }, item ? h('span', {}, item.e) : null);
+        const b = h('button', { class: 'slot' + (free ? ' open' : ''), 'data-slot': i, style: 'left:' + p[0] + 'px;top:' + p[1] + 'px' }, item ? h('span', { html: pic(item.id, item.e, 80) }) : null);
         b.onclick = () => {
           if (item) { delete S.placed[i]; sfx.tap(); }
           else { const spare = S.owned.find(o => !placedSlot(o)); if (!spare) return; S.placed[i] = spare; sfx.pop(); played(); }
@@ -71,7 +73,7 @@
           if (at != null && own) delete S.placed[at];
           else { const free = SLOTS.findIndex((_, i) => !S.placed[i]); if (free < 0) toast('房间摆满啦，先点一件收起来'); else S.placed[free] = it.id; }
           played(); draw();
-        } }, h('div', { class: 'g' }, it.e), h('div', { class: 'p' }, own ? (on ? '摆着 ✓' : '收着') : '🪙 ' + it.p)));
+        } }, h('div', { class: 'g', html: pic(it.id, it.e, 54) }), h('div', { class: 'p' }, own ? (on ? '摆着 ✓' : '收着') : '🪙 ' + it.p)));
       });
       if (tab === 'walls') WALLS.forEach(w => {
         const own = S.walls.includes(w.id), on = S.wall === w.id;

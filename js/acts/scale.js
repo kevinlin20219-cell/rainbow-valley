@@ -35,9 +35,10 @@
 
       const sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
       sv.setAttribute('viewBox', '0 0 380 410'); sv.setAttribute('width', 426); sv.setAttribute('height', 460);
-      sv.innerHTML = dial() +
-        '<path id="mound" d="" fill="#ffe7bd" stroke="#e0b070" stroke-width="3" stroke-linejoin="round"/>' +
-        '<path d="M70 46 h240 q-6 62 -120 62 q-114 0 -120 -62z" fill="#ffd6e0" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>' +
+      const INK = window.Ink || (x => x);   // 彩虹谷：秤身、托盘加可可色外轮廓
+      sv.innerHTML = INK(dial()) +
+        '<path id="mound" d="" fill="#ffe7bd" stroke="' + (window.Ink ? '#6b4650' : '#e0b070') + '" stroke-width="3" stroke-linejoin="round"/>' +
+        '<path d="M70 46 h240 q-6 62 -120 62 q-114 0 -120 -62z" fill="#ffd6e0" stroke="' + (window.Ink ? '#6b4650' : '#fff') + '" stroke-width="' + (window.Ink ? 3 : 4) + '" stroke-linejoin="round"/>' +
         '<path d="M92 58 q10 30 60 40" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".6"/>' +
         '<g id="needle" style="transition:transform .18s ease-out;transform-origin:' + CX + 'px ' + CY + 'px"><path d="M' + (CX - 5) + ' ' + CY + ' L' + CX + ' ' + (CY - 112) + ' L' + (CX + 5) + ' ' + CY + ' Z" fill="#5a4350"/></g>' +
         '<circle cx="' + CX + '" cy="' + CY + '" r="11" fill="#e85d8a" stroke="#fff" stroke-width="3"/>';
