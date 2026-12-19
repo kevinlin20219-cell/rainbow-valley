@@ -117,3 +117,12 @@ body.turned .hp-chip{font-size:30px;padding:10px 20px}
 /* 普通按钮（非主按钮）也用奶油底 + 可可色描边，和木牌一套 */
 .btn:not(.primary){background:linear-gradient(#fffaf2,#ffeef3);border:2px solid #6b4650;color:#c2477a;box-shadow:inset 0 0 0 2px #fff,0 4px 0 #ebbccb}
 .btn.hold.down{box-shadow:inset 0 0 0 2px #fff,0 1px 0 #ebbccb}
+/* 评审第 10 轮：手机上右侧按钮图标放大；沙发不贴墙；按住倒保持粉色突出；页签和货物卡统一木牌风 */
+body.turned .v-sb .vi{width:1.65em;height:1.65em}
+.room .slot.drawn[data-slot="1"]{left:542px!important}
+.btn.hold:not(.primary){background:linear-gradient(#ffd6e1,#ffb6ca);color:#a8325f}
+.tab{background:linear-gradient(#fffaf2,#ffeef3);border:2px solid #6b4650;box-shadow:inset 0 0 0 2px #fff}
+.tab.on{background:linear-gradient(#ffa3bb,#ff7fa0);box-shadow:inset 0 0 0 2px rgba(255,255,255,.5),0 3px 0 #c95a82}
+.cl-tab{background:linear-gradient(#fffaf2,#ffeef3);border:2px solid #6b4650;color:#a06a80;box-shadow:inset 0 0 0 2px #fff,0 3px 0 #ebbccb}
+.cl-tab.on{background:linear-gradient(#ffa3bb,#ff7fa0);color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.5),0 3px 0 #c95a82}
+.beadcard{background:linear-gradient(#fffaf2,#fff0f4);border:2px solid #6b4650;box-shadow:inset 0 0 0 2px #fff,0 4px 0 #ebbccb}
