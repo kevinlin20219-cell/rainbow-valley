@@ -148,7 +148,18 @@
     playing: () => !!mTimer,
     _debug: () => ({ tune: mTune, step: mStep, loop: mLoop, state: ac && ac.state, gain: mGain && mGain.gain.value })
   };
+  /* 彩虹谷有提前录好的配音（v2/voice.js）；没有录音、没有网络，或者是星糖小镇，就用设备自带的声音 */
   function speak(text) {
+    if (!window.Voice) return sysSpeak(text);
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state !== 'running') ac.resume();
+      speechSynthesis.cancel();
+    } catch (e) { return sysSpeak(text); }
+    Voice.speak(text, ac, () => sysSpeak(text));
+  }
+  const hush = () => { if (window.Voice) { Voice.stop(); try { speechSynthesis.cancel(); } catch (e) { /* 忽略 */ } } };
+  function sysSpeak(text) {
     try {
       const plain = String(text).replace(/<[^>]+>/g, '').replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27BF\uFE0F]/gu, '');
       const u = new SpeechSynthesisUtterance(plain);
@@ -227,7 +238,7 @@
       (acc.front || '') + (body && acc.over ? acc.mid : '') + hat +
       '<g transform="translate(84,60) rotate(20)"><path d="M0 0 l-15 -10 v20z M0 0 l15 -10 v20z" fill="' + bow[0] + '" stroke="' + bow[1] + '" stroke-width="1.5" stroke-linejoin="round"/><circle r="5" fill="' + bow[1] + '"/></g>' +
       '</g>';
-    return '<svg class="bun ' + (o.cls || '') + '" viewBox="0 0 120 ' + H + '" width="' + (o.w || 80) + '">' + (window.Ink ? window.Ink(inner) : inner) + '</svg>';
+    return '<svg class="bun ' + (o.cls || '') + '" viewBox="0 0 120 ' + H + '" width="' + (o.w || 80) + '">' + (window.VInk ? window.VInk(inner) : inner) + '</svg>';
   }
 
   /* ───── 角色 ───── */
@@ -271,12 +282,13 @@
         h('div', {}, h('div', { class: 'nm' }, c.n), h('div', { class: 'tx', html: L.t })),
         h('div', { class: 'next' }, i < lines.length - 1 ? '▸' : '✓'),
         h('button', { class: 'round spk2', onclick: e => { e.stopPropagation(); speak(L.t); } }, '🔊')));
-      sfx.pop(); last = Date.now();
+      sfx.pop(); last = Date.now(); hush();
+      if (window.Voice) Voice.warm(L.t);
     }
     wrap.addEventListener('click', () => {
       if (Date.now() - last < 350) return;
       i++;
-      if (i >= lines.length) { wrap.remove(); if (done) done(); } else show();
+      if (i >= lines.length) { hush(); wrap.remove(); if (done) done(); } else show();
     });
     stage.append(wrap); show();
   }
@@ -305,7 +317,7 @@
   const cleanups = [];
   function go(name, arg) {
     while (cleanups.length) { try { cleanups.pop()(); } catch (e) { /* 忽略 */ } }
-    stage.innerHTML = '';
+    stage.innerHTML = ''; hush();
     music.tune(name === 'play' || name === 'game' ? 'shop' : 'town');
     App.screens[name](arg);
   }

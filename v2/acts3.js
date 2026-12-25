@@ -165,7 +165,7 @@
   /* ───────── 搭配：数字胸针、合影、比赛 ───────── */
   App.acts.pairs = {
     shop: 'workshop', icon: '📸', max: Up.MAX.pairs, submit: '都找齐了 ✓',
-    intro: [{ who: 'cat', t: '每次点两个，就做出一个。' }, { who: 'cat', t: '按顺序找，不重复、不漏掉，找齐了点“都找齐了”。' }],
+    intro: [{ who: 'cat', t: '每次点两个，就做出一个。' }, { who: 'cat', t: '按顺序找，不重复、不漏掉。全部找到以后，点一下“都找齐了”这个按钮。' }],
     start(ctx) {
       const o = ctx.order(r => Up.gen('pairs', ctx.level, r));
       const isD = o.kind === 'digits', names = !isD ? o.who.map(id => (V.RES[id] || {}).n || id) : null;

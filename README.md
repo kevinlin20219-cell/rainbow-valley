@@ -18,3 +18,4 @@
 - 本地预览：`node tools/serve.js`，然后打开 http://127.0.0.1:8765/
 - 校验出题和判题：`for t in test/*.js; do node $t; done`
 - 网页自检：在网址后面加 `?check`
+- 朗读配音：提前录好，放在 `voice/`，播放代码是 `v2/voice.js`。点喇叭时只下载正要念的几小段；没有网络时改用设备自带的声音

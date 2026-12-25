@@ -10,7 +10,7 @@
     return { d: 'M' + cx + ' ' + cy + ' L' + s[0] + ' ' + s[1] + ' A' + r + ' ' + r + ' 0 0 1 ' + e[0] + ' ' + e[1] + ' Z', mid: (a0 + a1) / 2 };
   }
   /* 彩虹谷：可可色外轮廓、手画草莓（星糖小镇没有 Ink，保持原样） */
-  const INK = !!window.Ink, LN = '#6b4650';
+  const INK = !!window.VInk, LN = '#6b4650';
   const berry = (x, y, px) => INK && window.Art ? Art.item('berry', px).replace('<svg ', '<svg x="' + (x - px / 2).toFixed(1) + '" y="' + (y - px * 0.62).toFixed(1) + '" style="pointer-events:none" ') : '<text x="' + x + '" y="' + y + '" font-size="' + Math.round(px * 0.82) + '" text-anchor="middle" style="pointer-events:none">🍓</text>';
   const PLATE = '<circle cx="165" cy="165" r="160" fill="url(#plateG)" stroke="#ecdccc" stroke-width="3"/><circle cx="165" cy="165" r="140" fill="none" stroke="#f3e6d8" stroke-width="2"/>';
   function slice(i, k, ghost) {
@@ -75,11 +75,11 @@
         chips.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', +c.dataset.cut === cuts));
         let s = SHADOW + PLATE;
         if (!cuts) s += WHOLE; else for (let i = 0; i < cuts; i++) s += slice(i, cuts, where[i] !== 0);
-        cake.innerHTML = INK ? Ink(s) + SHEEN : s + SHEEN;
+        cake.innerHTML = INK ? VInk(s) + SHEEN : s + SHEEN;
         dishes.forEach((sv, k) => {
           let t = SHADOW + PLATE + (plates === 2 && active === k + 1 ? '<circle cx="165" cy="165" r="156" fill="none" stroke="#ff8fab" stroke-width="8" stroke-dasharray="14 12"/>' : '');
           for (let i = 0; i < cuts; i++) if (where[i] === k + 1) t += slice(i, cuts, false);
-          sv.innerHTML = INK ? Ink(t) : t;
+          sv.innerHTML = INK ? VInk(t) : t;
         });
       }
       draw();

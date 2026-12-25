@@ -128,7 +128,7 @@
   const HERO = { home: [486, 392], bear: [172, 368], fox: [672, 380], pig: [204, 604], stall: [548, 650], park: [716, 622] };
   let decorOn = false, decorPick = 'tulip', fresh = null;      // fresh：刚回来的那段彩虹，要播一次动画
 
-  function house(x, y, o) { return houseRaw(x, y, o).replace(/(<svg[^>]*>)([\s\S]*)(<\/svg>)/, (m, a, b, c) => a + (window.Ink ? Ink(b, 2.2) : b) + c); }
+  function house(x, y, o) { return houseRaw(x, y, o).replace(/(<svg[^>]*>)([\s\S]*)(<\/svg>)/, (m, a, b, c) => a + (window.VInk ? VInk(b, 2.2) : b) + c); }
   /* 三种不同的房子：面包房（条纹雨棚 + 橱窗 + 烟囱）、自己的家（圆顶花边屋）、手作屋（小塔楼 + 彩旗） */
   function houseKind(o) {
     const win = o.lit ? '#fff3b0' : '#cfe6f5', sh = '<ellipse cx="92" cy="152" rx="86" ry="8" fill="rgba(60,90,70,.22)"/>';

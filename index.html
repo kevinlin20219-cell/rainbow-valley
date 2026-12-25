@@ -2204,7 +2204,7 @@ window.V = {
       story: {
         1: [{ who: 'pig', t: '小兔子，你做的东西真不错。' }, { who: 'pig', t: '送你一个小摊位，自己定价卖吧！' }, { who: 'pig', t: '有空也来帮我点点货款。' }],
         2: [{ who: 'pig', t: '货越来越多啦，来帮我装车吧！' }],
-        3: [{ who: 'pig', t: '河上的桥断了，对岸的朋友回不来。' }, { who: 'pig', t: '修桥要 🪙 80。再带 1 条{dress}，当作给对岸朋友的见面礼。' }]
+        3: [{ who: 'pig', t: '河上的桥断了，对岸的朋友回不来。' }, { who: 'pig', t: '修桥要 80 个金币。再带 1 条{dress}，当作给对岸朋友的见面礼。' }]
       },
       wish: { n: '修好小桥', need: { dress: 1 }, cost: 80, coins: 0, opens: ['小桥通了　对岸还有四位朋友'],
         after: [{ who: 'pig', t: '桥修好啦！' }, { who: 'cat', t: '彩虹的黄色回来了！' }, { who: 'cat', t: '对岸还有四种颜色，等着我们去找。' }] }
@@ -4621,7 +4621,7 @@ window.V = {
 (function () {
   'use strict';
   const INKED = new Map();
-  const svg = (px, vb, inner, cls) => { let s = INKED.get(inner); if (s == null) { s = window.Ink ? window.Ink(inner, vb[0] > 200 ? 2.6 : 2) : inner; INKED.set(inner, s); }
+  const svg = (px, vb, inner, cls) => { let s = INKED.get(inner); if (s == null) { s = window.VInk ? window.VInk(inner, vb[0] > 200 ? 2.6 : 2) : inner; INKED.set(inner, s); }
     return '<svg class="art' + (cls ? ' ' + cls : '') + '" width="' + px + '" height="' + Math.round(px * vb[1] / vb[0]) + '" viewBox="0 0 ' + vb[0] + ' ' + vb[1] + '">' + s + '</svg>'; };
   /* 描边：照拾字岛的画法，主要的块都加一圈深可可色细线。
      不描：半透明的（影子、高光、腮红）、不填色的线、很小的点、很深的颜色（眼睛）、标了 ni 的（耳朵里、嘴巴周围） */
@@ -4646,7 +4646,7 @@ window.V = {
   /* 几个圆拼成一团（树冠、灌木）：先画一层大一圈的深色，再画本色，只留外轮廓 */
   const union = (cs, w) => '<g fill="' + LINE + '">' + cs.map(c => '<circle class="ni" cx="' + c[0] + '" cy="' + c[1] + '" r="' + (c[2] + (w || 2)) + '"/>').join('') + '</g>' +
     cs.map(c => '<circle class="ni" cx="' + c[0] + '" cy="' + c[1] + '" r="' + c[2] + '" fill="' + c[3] + '"/>').join('');
-  window.Ink = ink; window.InkLine = LINE;
+  window.VInk = ink; window.InkLine = LINE;
 
   /* 主角可以选：小兔（原来的）、小羊、小猫、小狗。坐标和小兔一样（宽 120，头在 52–124），衣服帽子配饰都通用 */
   const wool = cs => '<g fill="' + LINE + '">' + cs.map(c => '<circle class="ni" cx="' + c[0] + '" cy="' + c[1] + '" r="' + (c[2] + 2) + '"/>').join('') + '</g>' +
@@ -4987,6 +4987,121 @@ window.V = {
 
 </script>
 <script>
+/* 彩虹谷 · 朗读配音（和拾字岛同一个声音：微软“晓晓”，提前录好）
+ * 录音在 voice/ 文件夹：几十个 mp3 包 + index.json（每一小段在哪个包、从第几个字节开始、多长）。
+ * 订单里的数字每次不同，所以：先找整句录音；没有就按句号拆；再没有按逗号拆；还没有就在数字前面断开，一段一段接起来。
+ * 实在拼不出来、或者没有网络时，退回设备自带的声音。
+ * 这里的拆句规则，录音脚本（tools/valley-voice.js）和自动检查（test/run9.js）也在用，改了要三处一起跑。 */
+(function (root) {
+  'use strict';
+  const V = {};
+  /* 画面文字 → 要念的文字：去掉标签、表情和空格 */
+  V.norm = t => String(t).replace(/<[^>]+>/g, '').replace(/&nbsp;/g, '').replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27BF\uFE0F\u200D]/gu, '').replace(/[\s\u00a0]+/g, '');
+  const END = /[，。？！；：～、…]+$/;
+  V.key = t => t.replace(END, '');
+  const cut = (t, re) => t.split(re).filter(x => V.key(x));
+  V.sentences = t => cut(t, /(?<=[。？！…])(?![。？！…])/);
+  V.clauses = t => cut(t, /(?<=[，；：～、])/);
+  /* 只在数字前面断开：把 | 3米和 | 4.5米的两根竹竿接起来。“4分之1”“第4”都算一个数 */
+  const NUM = /第?\d+(?:\.\d+)?(?:分之\d+)?/g;
+  V.pieces = c => {
+    const out = []; let last = 0, m; NUM.lastIndex = 0;
+    while ((m = NUM.exec(c))) { if (m.index > last) out.push(c.slice(last, m.index)); last = m.index; }
+    out.push(c.slice(last));
+    return out;
+  };
+  V.numTail = p => { const m = p.match(/^(第?\d+(?:\.\d+)?(?:分之\d+)?)(.*)$/); return m ? [m[1], m[2]] : null; };
+  /* 一个数怎么拼：先整个找；小数找“整数 + 点几”；一千以上找“几千 + 后面” */
+  V.numParts = (n, has) => {
+    if (has('n' + n)) return ['n' + n];
+    let m = n.match(/^(\d+)\.(\d+)$/);
+    if (m) { const a = V.numParts(m[1], has), b = 'd' + m[2]; return a && has(b) ? a.concat(b) : null; }
+    m = n.match(/^(\d)(\d{3})$/);
+    if (m) { const r = +m[2], h = 'n' + m[1] + '000'; if (!has(h)) return null; if (!r) return [h]; return r < 100 ? (has('z' + r) ? [h, 'z' + r] : null) : (has('n' + r) ? [h, 'n' + r] : null); }
+    return null;
+  };
+  /* 一句话 → [[录音编号, 念完停多久（秒）], …]；拼不出来返回 null */
+  const pause = t => /[。？！…]$/.test(t) ? .32 : /[，；：～]$/.test(t) ? .16 : /、$/.test(t) ? .1 : .02;
+  V.plan = (text, has) => {
+    const t = V.norm(text), out = [];
+    if (!V.key(t)) return null;
+    if (has(V.key(t))) return [[V.key(t), 0]];
+    for (const s of V.sentences(t)) {
+      if (has(V.key(s))) { out.push([V.key(s), pause(s)]); continue; }
+      for (const c of V.clauses(s)) {
+        const k = V.key(c), gap = pause(c);
+        if (has(k)) { out.push([k, gap]); continue; }
+        for (const p of V.pieces(k)) {
+          if (has(p)) { out.push([p, 0]); continue; }
+          const nt = V.numTail(p); if (!nt) return null;
+          const ns = V.numParts(nt[0], has); if (!ns) return null;
+          ns.forEach(n => out.push([n, 0]));
+          if (nt[1]) { if (!has('t' + nt[1])) return null; out.push(['t' + nt[1], 0]); }
+        }
+        out[out.length - 1][1] = gap;
+      }
+    }
+    return out;
+  };
+  if (typeof module !== 'undefined' && module.exports) { module.exports = V; return; }
+
+  /* ───────── 播放 ───────── */
+  const BASE = (/\/v2\//.test(location.pathname) ? '../' : '') + 'voice/';
+  const checking = /[?&]check\b/.test(location.search);
+  let idx = null, seq = 0, live = [], warmT = 0;
+  const whole = {}, clips = {};
+  const get = (url, hdr) => fetch(url, hdr ? { headers: hdr } : {}).then(r => { if (!r.ok) throw new Error(r.status); return r; });
+  const index = () => idx || (idx = get(BASE + 'index.json').then(r => r.json()).catch(e => { idx = null; throw e; }));
+  /* 只下这一小段；服务器不认“只要一段”时会给整包，那就留着整包切 */
+  const bytes = ([p, at, len]) => whole[p] ? whole[p].then(b => b.slice(at, at + len))
+    : get(BASE + p + '.mp3', { Range: 'bytes=' + at + '-' + (at + len - 1) }).then(r => r.arrayBuffer().then(b => {
+      if (r.status === 206 && b.byteLength === len) return b;
+      if (b.byteLength >= at + len) { whole[p] = Promise.resolve(b); return b.slice(at, at + len); }
+      throw new Error('range');
+    }));
+  const raw = (I, k) => clips[k] || (clips[k] = bytes(I.clips[k]).catch(e => { delete clips[k]; throw e; }));
+  const has = I => k => Object.prototype.hasOwnProperty.call(I.clips, k);
+  /* mp3 前后会带一点点空白，接起来会一顿一顿的：找到真正有声音的那一段 */
+  const span = buf => {
+    if (buf._sp) return buf._sp;
+    const d = buf.getChannelData(0), sr = buf.sampleRate, th = .008;
+    let a = 0, b = d.length - 1;
+    while (a < b && Math.abs(d[a]) < th) a++;
+    while (b > a && Math.abs(d[b]) < th) b--;
+    a = Math.max(0, a - sr * .012); b = Math.min(d.length, b + sr * .03);
+    return (buf._sp = [a / sr, (b - a) / sr]);
+  };
+  const decoded = {};
+  const clip = (I, k, ac) => decoded[k] || (decoded[k] = raw(I, k).then(b => new Promise((ok, no) => ac.decodeAudioData(b.slice(0), ok, no))).catch(e => { delete decoded[k]; throw e; }));
+  V.stop = () => { seq++; live.forEach(s => { try { s.onended = null; s.stop(); } catch (e) { /* 已经停了 */ } }); if (live.length) App.music.duck(false); live = []; };
+  /* 念一句；念不了就调用 fallback（设备自带的声音） */
+  V.speak = (text, ac, fallback) => {
+    V.stop(); const my = seq;
+    return index().then(I => {
+      const pl = V.plan(text, has(I)); if (!pl) throw new Error('没有录音');
+      return Promise.all(pl.map(([k]) => clip(I, k, ac))).then(bufs => {
+        if (my !== seq) return;
+        let t = ac.currentTime + .05; App.music.duck(true);
+        live = bufs.map((b, i) => {
+          const s = ac.createBufferSource(), [from, dur] = span(b);
+          s.buffer = b; s.connect(ac.destination); s.start(t, from, dur); t += dur + pl[i][1]; return s;
+        });
+        live[live.length - 1].onended = () => { if (my === seq) { live = []; App.music.duck(false); } };
+        V.last = { plan: pl, end: t };
+      });
+    }).catch(() => { if (my === seq) fallback(); });
+  };
+  /* 订单、对话一出现，悄悄先下好这一句，点喇叭马上就能念 */
+  V.warm = text => {
+    if (checking) return;
+    clearTimeout(warmT);
+    warmT = setTimeout(() => index().then(I => { const pl = V.plan(text, has(I)); if (pl) pl.forEach(([k]) => raw(I, k).catch(() => { })); }).catch(() => { }), 700);
+  };
+  root.Voice = V;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
 /* 星糖小镇 · 框架：存档、画面切换、小兔、音效、朗读、对话 */
 (function () {
   'use strict';
@@ -5137,7 +5252,18 @@ window.V = {
     playing: () => !!mTimer,
     _debug: () => ({ tune: mTune, step: mStep, loop: mLoop, state: ac && ac.state, gain: mGain && mGain.gain.value })
   };
+  /* 彩虹谷有提前录好的配音（v2/voice.js）；没有录音、没有网络，或者是星糖小镇，就用设备自带的声音 */
   function speak(text) {
+    if (!window.Voice) return sysSpeak(text);
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state !== 'running') ac.resume();
+      speechSynthesis.cancel();
+    } catch (e) { return sysSpeak(text); }
+    Voice.speak(text, ac, () => sysSpeak(text));
+  }
+  const hush = () => { if (window.Voice) { Voice.stop(); try { speechSynthesis.cancel(); } catch (e) { /* 忽略 */ } } };
+  function sysSpeak(text) {
     try {
       const plain = String(text).replace(/<[^>]+>/g, '').replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27BF\uFE0F]/gu, '');
       const u = new SpeechSynthesisUtterance(plain);
@@ -5216,7 +5342,7 @@ window.V = {
       (acc.front || '') + (body && acc.over ? acc.mid : '') + hat +
       '<g transform="translate(84,60) rotate(20)"><path d="M0 0 l-15 -10 v20z M0 0 l15 -10 v20z" fill="' + bow[0] + '" stroke="' + bow[1] + '" stroke-width="1.5" stroke-linejoin="round"/><circle r="5" fill="' + bow[1] + '"/></g>' +
       '</g>';
-    return '<svg class="bun ' + (o.cls || '') + '" viewBox="0 0 120 ' + H + '" width="' + (o.w || 80) + '">' + (window.Ink ? window.Ink(inner) : inner) + '</svg>';
+    return '<svg class="bun ' + (o.cls || '') + '" viewBox="0 0 120 ' + H + '" width="' + (o.w || 80) + '">' + (window.VInk ? window.VInk(inner) : inner) + '</svg>';
   }
 
   /* ───── 角色 ───── */
@@ -5260,12 +5386,13 @@ window.V = {
         h('div', {}, h('div', { class: 'nm' }, c.n), h('div', { class: 'tx', html: L.t })),
         h('div', { class: 'next' }, i < lines.length - 1 ? '▸' : '✓'),
         h('button', { class: 'round spk2', onclick: e => { e.stopPropagation(); speak(L.t); } }, '🔊')));
-      sfx.pop(); last = Date.now();
+      sfx.pop(); last = Date.now(); hush();
+      if (window.Voice) Voice.warm(L.t);
     }
     wrap.addEventListener('click', () => {
       if (Date.now() - last < 350) return;
       i++;
-      if (i >= lines.length) { wrap.remove(); if (done) done(); } else show();
+      if (i >= lines.length) { hush(); wrap.remove(); if (done) done(); } else show();
     });
     stage.append(wrap); show();
   }
@@ -5294,7 +5421,7 @@ window.V = {
   const cleanups = [];
   function go(name, arg) {
     while (cleanups.length) { try { cleanups.pop()(); } catch (e) { /* 忽略 */ } }
-    stage.innerHTML = '';
+    stage.innerHTML = ''; hush();
     music.tune(name === 'play' || name === 'game' ? 'shop' : 'town');
     App.screens[name](arg);
   }
@@ -5426,7 +5553,7 @@ window.V = {
       setWant(html, opt) {
         if (cur && cur.story) { html = cur.story.replace(/([\u4e00-\u9fa5，]) (?=\d|<b>)/g, '$1\u00a0').replace(/(\d|<\/b>) (?=[\u4e00-\u9fa5])/g, '$1\u00a0'); opt = { say: cur.say, story: true }; }      // 小故事订单：画面上说的是故事，不是直接的数
         if (App.nwrap) html = App.nwrap(html);   // 彩虹谷：数和单位不拆开
-        want.innerHTML = html; want.className = 'want' + (opt && opt.big ? ' big' : '') + (opt && opt.story ? ' story' : ''); sayText = (opt && opt.say) || html;
+        want.innerHTML = html; want.className = 'want' + (opt && opt.big ? ' big' : '') + (opt && opt.story ? ' story' : ''); sayText = (opt && opt.say) || html; if (window.Voice) Voice.warm(sayText);
         if (cur && cur.exprs && !cur.exprDone) setTimeout(pickExpr, 700); }
     };
     const game = act.start(ctx);
@@ -5545,7 +5672,7 @@ window.V = {
     return { d: 'M' + cx + ' ' + cy + ' L' + s[0] + ' ' + s[1] + ' A' + r + ' ' + r + ' 0 0 1 ' + e[0] + ' ' + e[1] + ' Z', mid: (a0 + a1) / 2 };
   }
   /* 彩虹谷：可可色外轮廓、手画草莓（星糖小镇没有 Ink，保持原样） */
-  const INK = !!window.Ink, LN = '#6b4650';
+  const INK = !!window.VInk, LN = '#6b4650';
   const berry = (x, y, px) => INK && window.Art ? Art.item('berry', px).replace('<svg ', '<svg x="' + (x - px / 2).toFixed(1) + '" y="' + (y - px * 0.62).toFixed(1) + '" style="pointer-events:none" ') : '<text x="' + x + '" y="' + y + '" font-size="' + Math.round(px * 0.82) + '" text-anchor="middle" style="pointer-events:none">🍓</text>';
   const PLATE = '<circle cx="165" cy="165" r="160" fill="url(#plateG)" stroke="#ecdccc" stroke-width="3"/><circle cx="165" cy="165" r="140" fill="none" stroke="#f3e6d8" stroke-width="2"/>';
   function slice(i, k, ghost) {
@@ -5610,11 +5737,11 @@ window.V = {
         chips.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', +c.dataset.cut === cuts));
         let s = SHADOW + PLATE;
         if (!cuts) s += WHOLE; else for (let i = 0; i < cuts; i++) s += slice(i, cuts, where[i] !== 0);
-        cake.innerHTML = INK ? Ink(s) + SHEEN : s + SHEEN;
+        cake.innerHTML = INK ? VInk(s) + SHEEN : s + SHEEN;
         dishes.forEach((sv, k) => {
           let t = SHADOW + PLATE + (plates === 2 && active === k + 1 ? '<circle cx="165" cy="165" r="156" fill="none" stroke="#ff8fab" stroke-width="8" stroke-dasharray="14 12"/>' : '');
           for (let i = 0; i < cuts; i++) if (where[i] === k + 1) t += slice(i, cuts, false);
-          sv.innerHTML = INK ? Ink(t) : t;
+          sv.innerHTML = INK ? VInk(t) : t;
         });
       }
       draw();
@@ -5702,10 +5829,10 @@ window.V = {
 
       const sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
       sv.setAttribute('viewBox', '0 0 380 410'); sv.setAttribute('width', 426); sv.setAttribute('height', 460);
-      const INK = window.Ink || (x => x);   // 彩虹谷：秤身、托盘加可可色外轮廓
+      const INK = window.VInk || (x => x);   // 彩虹谷：秤身、托盘加可可色外轮廓
       sv.innerHTML = INK(dial()) +
-        '<path id="mound" d="" fill="#ffe7bd" stroke="' + (window.Ink ? '#6b4650' : '#e0b070') + '" stroke-width="3" stroke-linejoin="round"/>' +
-        '<path d="M70 46 h240 q-6 62 -120 62 q-114 0 -120 -62z" fill="#ffd6e0" stroke="' + (window.Ink ? '#6b4650' : '#fff') + '" stroke-width="' + (window.Ink ? 3 : 4) + '" stroke-linejoin="round"/>' +
+        '<path id="mound" d="" fill="#ffe7bd" stroke="' + (window.VInk ? '#6b4650' : '#e0b070') + '" stroke-width="3" stroke-linejoin="round"/>' +
+        '<path d="M70 46 h240 q-6 62 -120 62 q-114 0 -120 -62z" fill="#ffd6e0" stroke="' + (window.VInk ? '#6b4650' : '#fff') + '" stroke-width="' + (window.VInk ? 3 : 4) + '" stroke-linejoin="round"/>' +
         '<path d="M92 58 q10 30 60 40" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".6"/>' +
         '<g id="needle" style="transition:transform .18s ease-out;transform-origin:' + CX + 'px ' + CY + 'px"><path d="M' + (CX - 5) + ' ' + CY + ' L' + CX + ' ' + (CY - 112) + ' L' + (CX + 5) + ' ' + CY + ' Z" fill="#5a4350"/></g>' +
         '<circle cx="' + CX + '" cy="' + CY + '" r="11" fill="#e85d8a" stroke="#fff" stroke-width="3"/>';
@@ -5715,7 +5842,7 @@ window.V = {
 
       function show() {
         needle.style.transform = 'rotate(' + (g / 3000 * 360) + 'deg)';
-        const k = Math.min(1, g / 2400), w = 36 + 70 * k, top = 46 - (g ? (window.Ink ? 22 + 72 * k : 10 + 62 * k) : 0);   // 彩虹谷：配料堆高一点，别被托盘边挡住
+        const k = Math.min(1, g / 2400), w = 36 + 70 * k, top = 46 - (g ? (window.VInk ? 22 + 72 * k : 10 + 62 * k) : 0);   // 彩虹谷：配料堆高一点，别被托盘边挡住
         mound.setAttribute('d', g ? 'M' + (190 - w) + ' 46 Q190 ' + top + ' ' + (190 + w) + ' 46 Z' : '');
       }
       function add(d) { g = Math.max(0, Math.min(MAX, g + d)); show(); }
@@ -6057,9 +6184,9 @@ window.V = {
 
   function gauge(total, mark) {
     let s = '<svg width="690" height="70" viewBox="-20 0 690 70">' +
-      '<rect x="0" y="6" width="' + W + '" height="24" rx="12" fill="#fff" stroke="' + (window.Ink ? '#6b4650' : '#f1d9a6') + '" stroke-width="2"/>' +
+      '<rect x="0" y="6" width="' + W + '" height="24" rx="12" fill="#fff" stroke="' + (window.VInk ? '#6b4650' : '#f1d9a6') + '" stroke-width="2"/>' +
       '<rect x="0" y="6" width="' + Math.max(0, total * PX) + '" height="24" rx="12" fill="url(#loadG)" style="transition:width .25s"/>' +
-      (window.Ink ? '<rect x="0" y="6" width="' + W + '" height="24" rx="12" fill="none" stroke="#6b4650" stroke-width="2"/>' : '');
+      (window.VInk ? '<rect x="0" y="6" width="' + W + '" height="24" rx="12" fill="none" stroke="#6b4650" stroke-width="2"/>' : '');
     for (let kg = 0; kg <= Logic.TRUCK_MAX; kg += 100) {
       const x = kg * PX, ton = kg % 1000 === 0, half = kg % 500 === 0;
       s += '<line x1="' + x + '" y1="30" x2="' + x + '" y2="' + (ton ? 46 : half ? 40 : 36) + '" stroke="' + (ton ? '#e85d8a' : '#b98a3a') + '" stroke-width="' + (ton ? 3 : 1.5) + '"/>';
@@ -6792,7 +6919,7 @@ window.V = {
   /* ───────── 搭配：数字胸针、合影、比赛 ───────── */
   App.acts.pairs = {
     shop: 'workshop', icon: '📸', max: Up.MAX.pairs, submit: '都找齐了 ✓',
-    intro: [{ who: 'cat', t: '每次点两个，就做出一个。' }, { who: 'cat', t: '按顺序找，不重复、不漏掉，找齐了点“都找齐了”。' }],
+    intro: [{ who: 'cat', t: '每次点两个，就做出一个。' }, { who: 'cat', t: '按顺序找，不重复、不漏掉。全部找到以后，点一下“都找齐了”这个按钮。' }],
     start(ctx) {
       const o = ctx.order(r => Up.gen('pairs', ctx.level, r));
       const isD = o.kind === 'digits', names = !isD ? o.who.map(id => (V.RES[id] || {}).n || id) : null;
@@ -8173,7 +8300,7 @@ if (typeof App !== 'undefined') (function () {
   const HERO = { home: [486, 392], bear: [172, 368], fox: [672, 380], pig: [204, 604], stall: [548, 650], park: [716, 622] };
   let decorOn = false, decorPick = 'tulip', fresh = null;      // fresh：刚回来的那段彩虹，要播一次动画
 
-  function house(x, y, o) { return houseRaw(x, y, o).replace(/(<svg[^>]*>)([\s\S]*)(<\/svg>)/, (m, a, b, c) => a + (window.Ink ? Ink(b, 2.2) : b) + c); }
+  function house(x, y, o) { return houseRaw(x, y, o).replace(/(<svg[^>]*>)([\s\S]*)(<\/svg>)/, (m, a, b, c) => a + (window.VInk ? VInk(b, 2.2) : b) + c); }
   /* 三种不同的房子：面包房（条纹雨棚 + 橱窗 + 烟囱）、自己的家（圆顶花边屋）、手作屋（小塔楼 + 彩旗） */
   function houseKind(o) {
     const win = o.lit ? '#fff3b0' : '#cfe6f5', sh = '<ellipse cx="92" cy="152" rx="86" ry="8" fill="rgba(60,90,70,.22)"/>';

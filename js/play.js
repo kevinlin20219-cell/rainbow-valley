@@ -58,7 +58,7 @@
       setWant(html, opt) {
         if (cur && cur.story) { html = cur.story.replace(/([\u4e00-\u9fa5，]) (?=\d|<b>)/g, '$1\u00a0').replace(/(\d|<\/b>) (?=[\u4e00-\u9fa5])/g, '$1\u00a0'); opt = { say: cur.say, story: true }; }      // 小故事订单：画面上说的是故事，不是直接的数
         if (App.nwrap) html = App.nwrap(html);   // 彩虹谷：数和单位不拆开
-        want.innerHTML = html; want.className = 'want' + (opt && opt.big ? ' big' : '') + (opt && opt.story ? ' story' : ''); sayText = (opt && opt.say) || html;
+        want.innerHTML = html; want.className = 'want' + (opt && opt.big ? ' big' : '') + (opt && opt.story ? ' story' : ''); sayText = (opt && opt.say) || html; if (window.Voice) Voice.warm(sayText);
         if (cur && cur.exprs && !cur.exprDone) setTimeout(pickExpr, 700); }
     };
     const game = act.start(ctx);

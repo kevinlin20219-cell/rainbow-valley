@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const INKED = new Map();
-  const svg = (px, vb, inner, cls) => { let s = INKED.get(inner); if (s == null) { s = window.Ink ? window.Ink(inner, vb[0] > 200 ? 2.6 : 2) : inner; INKED.set(inner, s); }
+  const svg = (px, vb, inner, cls) => { let s = INKED.get(inner); if (s == null) { s = window.VInk ? window.VInk(inner, vb[0] > 200 ? 2.6 : 2) : inner; INKED.set(inner, s); }
     return '<svg class="art' + (cls ? ' ' + cls : '') + '" width="' + px + '" height="' + Math.round(px * vb[1] / vb[0]) + '" viewBox="0 0 ' + vb[0] + ' ' + vb[1] + '">' + s + '</svg>'; };
   /* 描边：照拾字岛的画法，主要的块都加一圈深可可色细线。
      不描：半透明的（影子、高光、腮红）、不填色的线、很小的点、很深的颜色（眼睛）、标了 ni 的（耳朵里、嘴巴周围） */
@@ -27,7 +27,7 @@
   /* 几个圆拼成一团（树冠、灌木）：先画一层大一圈的深色，再画本色，只留外轮廓 */
   const union = (cs, w) => '<g fill="' + LINE + '">' + cs.map(c => '<circle class="ni" cx="' + c[0] + '" cy="' + c[1] + '" r="' + (c[2] + (w || 2)) + '"/>').join('') + '</g>' +
     cs.map(c => '<circle class="ni" cx="' + c[0] + '" cy="' + c[1] + '" r="' + c[2] + '" fill="' + c[3] + '"/>').join('');
-  window.Ink = ink; window.InkLine = LINE;
+  window.VInk = ink; window.InkLine = LINE;
 
   /* 主角可以选：小兔（原来的）、小羊、小猫、小狗。坐标和小兔一样（宽 120，头在 52–124），衣服帽子配饰都通用 */
   const wool = cs => '<g fill="' + LINE + '">' + cs.map(c => '<circle class="ni" cx="' + c[0] + '" cy="' + c[1] + '" r="' + (c[2] + 2) + '"/>').join('') + '</g>' +
