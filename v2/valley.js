@@ -15,7 +15,8 @@
   const syncName = () => { CAST.bun.n = me(); };
   ['sheep', 'otter', 'owl', 'deer'].forEach(id => { CAST[id] = CAST[id] || { n: RES[id].n, e: RES[id].e }; });
   ['bear', 'fox', 'pig', 'cat', 'sheep', 'otter', 'owl', 'deer', 'cow', 'chick', 'panda'].forEach(id => { CAST[id].art = Art.res(id, 84); if (RES[id]) CAST[id].n = RES[id].n; });
-  ORDER.forEach(id => { const r = RES[id]; Object.keys(r.story).forEach(k => r.story[k].forEach(l => { l.t = tx(l.t); })); r.wish.after.forEach(l => { l.t = tx(l.t); }); });
+  ORDER.forEach(id => { const r = RES[id]; Object.keys(r.story).forEach(k => r.story[k].forEach(l => { l.t = tx(l.t); })); r.wish.after.forEach(l => { l.t = tx(l.t); });
+    if (r.boat) [...Object.values(r.boat.story || {}), r.boat.after || [], r.boat.afterAll || []].forEach(ls => ls.forEach(l => { l.t = tx(l.t); })); });
 
   /* 数学玩法在这款游戏里的出题办法和升级节奏：做好 2 次就难一级 */
   /* 河对岸的玩法（far.js）和第一幕的玩法（quests.js）用同一套：做好 1 次就难一级 */
@@ -43,7 +44,21 @@
   const WORDS = /(草莓酱|草莓|两位数|三位数|四位数|有多重|有多长|几个角|几封|几个|一条|射线|线段|直线|长方形|正方形|平行四边形|三角形|多少钱|几分之几)(?![^<]*>)/g;
   App.nwrap = html => String(html).replace(/^((?:[^<]|<b>[^<]*<\/b>)+)<small>/, '<span class="st">$1</span><small>').replace(/(🪙\s?<b>\d+<\/b>)/g, '<span class="nw">$1</span>').replace(WORDS, '<span class="nw">$1</span>').replace(/((?:<b>)?\d+(?:\.\d+)?(?:<\/b>)?\s?)(平方分米|平方厘米|平方米|千克|千米|厘米|毫米|分米|小时|分钟|米|克|吨|元|束|封|票|天|个|人|块|颗|盒)/g, '<span class="nw">$1$2</span>');
   const hearts = id => Rules.heartsOf(App.S.fr[id].p);
-  const here = id => App.S.colors >= RES[id].from;
+  /* S.boat：桥还没修好就坐小船去了对岸（开头直接选下册，或中途坐船）。这时颜色不再按顺序回来：
+   * 彩虹谷这边按这边实现了几个心愿算，对岸那边从 3 算起，两边互不耽误 */
+  const has = i => App.S.boat ? !!App.S.fr[ORDER[i]].wish : i < App.S.colors;                 // 第 i 种颜色回来了没有
+  const countIn = (a, b) => { let n = 0; for (let i = a; i < b; i++) if (has(i)) n++; return n; };
+  const nearN = () => countIn(0, 3), farN = () => countIn(3, 7), total = () => countIn(0, 7);
+  const lvOf = area => App.S.boat && area !== 'far' ? nearN() : App.S.colors;
+  const here = id => lvOf(areaOf(id)) >= RES[id].from;
+  const spotOpen = sp => lvOf(sp.area || 'near') >= sp.from;
+  const bridgeOk = () => has(2);                                                              // 猪大叔的心愿就是修桥
+  const farOpen = () => bridgeOk() || !!App.S.boat;
+  /* 坐船先到对岸时，有几句话要换个说法 */
+  const alt = id => (App.S.boat && RES[id].boat) || {};
+  const storyOf = (id, lv) => (alt(id).story || {})[lv] || RES[id].story[lv];
+  const afterOf = id => (total() < 7 ? alt(id).after : alt(id).afterAll) || RES[id].wish.after;
+  const opensOf = id => (total() < 7 ? alt(id).opens : alt(id).opensAll) || RES[id].wish.opens || [];
   const pretty = () => App.S.decor.reduce((a, d) => a + (DECOR.find(x => x.id === d.id) || { p: 0 }).p, 0);
   const heartRow = (n, max) => { let s = ''; for (let i = 0; i < (max || 5); i++) s += '<span class="hrt v-hrt' + (i < n ? ' on' : '') + '">♥</span>'; return s; };
   const veilOff = () => App.stage.querySelectorAll('.veil').forEach(v => v.remove());
@@ -76,7 +91,7 @@
       '<div class="em" style="left:20px;top:130px;font-size:34px;animation:twinkle 2s infinite">✨</div>' +
       '<div class="txt">小' + spName() + me() + '来了！<br>交朋友，找回七种颜色</div></div></div>';
     el.append(h('div', { class: 'comicbar' },
-      h('button', { class: 'btn primary', style: 'font-size:26px;padding:16px 44px', 'data-start': '1', onclick: () => { S.step = 1; App.save(); App.go('map'); } }, '出发 ▸')));
+      h('button', { class: 'btn primary', style: 'font-size:26px;padding:16px 44px', 'data-start': '1', onclick: () => App.go('where') }, '出发 ▸')));
     App.stage.append(el);
   };
 
@@ -124,8 +139,29 @@
     App.stage.append(el);
   };
 
+  /* ───── 从哪里开始：彩虹谷（上册），或直接去河对岸（下册）───── */
+  App.screens.where = function () {
+    const S = App.S, el = h('div', { class: 'screen v-pick v-where' });
+    const start = area => { S.step = 1; if (area === 'far') { S.boat = 1; S.focus = 'far'; S.colors = 3; S.area = 'far'; S.at = 'bridge'; } App.save(); sfx.good(); App.go('map'); };
+    const card = (area, name, book, art, who, topics) => h('button', { class: 'wh-card ' + area, 'data-where': area, onclick: () => start(area) },
+      h('div', { class: 'wh-pic', html: art }), h('div', { class: 'wh-n' }, name), h('div', { class: 'wh-b' }, book),
+      h('div', { class: 'wh-who', html: who.map(k => Art.res(k, 62)).join('') }), h('div', { class: 'wh-t' }, topics), h('div', { class: 'btn primary wh-go' }, '从这里出发 ▸'));
+    el.append(h('div', { class: 'hp-curtain l' }), h('div', { class: 'hp-curtain r' }),
+      h('div', { class: 'wh-top' }, h('div', { class: 'hp-q' }, '想先去哪边找颜色？'), h('div', { class: 'wh-s' }, '另一边以后随时可以坐船过去')),
+      h('div', { class: 'wh-row' }, card('near', '彩虹谷', '三年级上册', Art.tent(150), ['bear', 'fox', 'pig'], '分数 · 重量 · 长度 · 乘法'),
+        card('far', '河对岸', '三年级下册', Art.garden(200), ['sheep', 'otter', 'owl', 'deer'], '除法 · 面积 · 小数 · 年月日')));
+    App.stage.append(el);
+  };
+
   /* ───── 山谷地图 ───── */
-  const HERO = { home: [486, 392], bear: [172, 368], fox: [672, 380], pig: [204, 604], stall: [548, 650], park: [716, 622] };
+  const BOAT = w => '<svg width="' + w + '" height="' + Math.round(w * 0.8) + '" viewBox="0 0 100 80"><ellipse cx="50" cy="70" rx="44" ry="7" fill="#4f9fc8" opacity=".35"/><path d="M50 50 V8" stroke="#6b4650" stroke-width="4" stroke-linecap="round"/><path d="M54 10 Q84 24 80 44 H54z" fill="#fff" stroke="#6b4650" stroke-width="3" stroke-linejoin="round"/><path d="M46 18 Q28 28 28 44 H46z" fill="#ffd1de" stroke="#6b4650" stroke-width="3" stroke-linejoin="round"/><path d="M10 50 H90 Q86 70 70 72 H30 Q14 70 10 50z" fill="#e8b88a" stroke="#6b4650" stroke-width="3" stroke-linejoin="round"/><path d="M16 58 H84" stroke="#b9794c" stroke-width="3" stroke-linecap="round"/></svg>';
+  /* 过河：她自己点按钮过去的，任务卡就先指那一边的事；要是任务卡正叫她过去拿东西，就不改 */
+  function cross(to) {
+    const S = App.S;
+    if (S.boat) { const g = goal(); if (!((g.spot && (g.spot.area || 'near') === to) || (g.id && areaOf(g.id) === to))) S.focus = to; else S.focus = S.focus || to; }
+    S.area = to; S.at = to === 'far' ? 'bridge' : 'home'; App.save(); sfx.pop(); App.go('map');
+  }
+  const HERO = { bridge: [812, 500], home: [486, 392], bear: [172, 368], fox: [672, 380], pig: [204, 604], stall: [548, 650], park: [716, 622] };
   let decorOn = false, decorPick = 'tulip', fresh = null;      // fresh：刚回来的那段彩虹，要播一次动画
 
   function house(x, y, o) { return houseRaw(x, y, o).replace(/(<svg[^>]*>)([\s\S]*)(<\/svg>)/, (m, a, b, c) => a + (window.VInk ? VInk(b, 2.2) : b) + c); }
@@ -199,10 +235,10 @@
     home: '<path d="M90 64 C76 54 78 44 84 43 C88 42 90 46 90 46 C90 46 92 42 96 43 C102 44 104 54 90 64z" fill="#ff8fab"/>',
     craft: '<path d="M90 54 L78 46 V62z M90 54 L102 46 V62z" fill="#b99bff"/><circle cx="90" cy="54" r="4" fill="#9a78ee"/>'
   };
-  function rainbow(n, w) {
+  function rainbow(n, w) {      // n 传 null：按现在找回了哪几种来画
     let s = '<svg class="v-rainbow" width="' + (w || 1024) + '" height="' + Math.round((w || 1024) * 330 / 1024) + '" viewBox="0 0 1024 330">';
     for (let i = 0; i < 7; i++) {
-      const r = 300 - i * 16, on = i < n;
+      const r = 300 - i * 16, on = n === null ? has(i) : i < n;
       s += '<path d="M' + (512 - r) + ' 330 A' + r + ' ' + r + ' 0 0 1 ' + (512 + r) + ' 330" fill="none" stroke="' + (on ? COLORS[i] : '#d9d3e6') + '" stroke-width="16" opacity="' + (on ? 0.95 : 0.55) + '"' +
         (fresh === i ? ' class="new" pathLength="100"' : '') + '/>';
     }
@@ -211,7 +247,7 @@
   /* 现在最该做的一件事：给左下角的任务卡用 */
   /* 缺的材料里，哪些今天还能去采（只算缺的那几样） */
   const rawLack = need => Object.keys(need || {}).filter(k => SPOTS.some(sp => sp.item === k) && have(k) < need[k]);
-  const spotFor = need => { const lack = rawLack(need); return SPOTS.find(sp => lack.indexOf(sp.item) >= 0 && App.S.colors >= sp.from && App.S.got[sp.id] !== App.S.day); };
+  const spotFor = need => { const lack = rawLack(need); return SPOTS.find(sp => lack.indexOf(sp.item) >= 0 && spotOpen(sp) && App.S.got[sp.id] !== App.S.day); };
   function goal() {
     const g = goal0(), S = App.S;
     /* 缺的是要“做”出来的东西：指到会做它的朋友那里 */
@@ -223,6 +259,10 @@
         g.id = j.res; g.need = j.need; g.job = j; g.cost = 0;
         g.s = '缺' + ITEMS[made].n + '：去找' + RES[j.res].n + j.n + (areaOf(j.res) !== S.area ? (areaOf(j.res) === 'far' ? '（在河对岸）' : '（在彩虹谷）') : '');
       } else if (jk) g.raw = JOBS[jk].need;
+      else if (made) {
+        const jl = Object.keys(JOBS).find(k => JOBS[k].out === made), j = jl && JOBS[jl];      // 会做的朋友还不熟：先去和他交朋友
+        if (j && j.res !== g.id && here(j.res)) return { id: j.res, t: '缺' + ITEMS[made].n, s: '先和' + RES[j.res].n + '交朋友，学会做' + (areaOf(j.res) !== S.area ? (areaOf(j.res) === 'far' ? '（在河对岸）' : '（在彩虹谷）') : '') };
+      }
     }
     const want = Object.assign({}, g.raw, g.need);
     if (g.need && !enough(want) && rawLack(want).length) {
@@ -243,7 +283,8 @@
   }
   function goal0() {
     const S = App.S, f = S.fr;
-    for (const id of ORDER) {
+    const order = S.boat ? ORDER.slice().sort((a, b) => (areaOf(b) === S.focus) - (areaOf(a) === S.focus)) : ORDER;      // 坐船来的：先做她选的那一边
+    for (const id of order) {
       if (!here(id) || f[id].wish) continue;
       const r = RES[id], hv = hearts(id), jobs = Object.keys(JOBS).filter(k => JOBS[k].res === id && f[id].told >= JOBS[k].at);
       if (f[id].told < hv) return { id, t: r.n + '有话对你说', s: '点一下' + r.n };
@@ -253,21 +294,21 @@
       const jn = j && Object.keys(j.need).length ? j.need : null;      // 任务卡直接写下一步：带齐材料 → 点他开工
       return { id, t: j ? '和' + r.n + '一起' + j.n.replace(/^(和.+一起)/, '') : '和' + r.n + '更要好', s: jn ? (enough(jn) ? '材料齐了 → 点' + r.n + '开工' : '') : j ? '点' + r.n + '开工' : '再得 ' + (next - f[id].p) + ' 点好感 → ' + (hv + 1) + ' 颗心', need: jn, job: j };
     }
-    return App.S.colors >= 7 ? { t: '彩虹完整啦', s: '继续和朋友们一起做东西、摆摊、布置山谷' } : { t: '第一幕完成啦', s: '继续做点心、摆摊、把山谷布置得更漂亮' };
+    return total() >= 7 ? { t: '彩虹完整啦', s: '继续和朋友们一起做东西、摆摊、布置山谷' } : { t: '第一幕完成啦', s: '继续做点心、摆摊、把山谷布置得更漂亮' };
   }
 
   App.screens.map = function () {
     syncName();
     fix();
-    const S = App.S, stage = App.stage, far = S.area === 'far' && S.colors >= 3;
+    const S = App.S, stage = App.stage, far = S.area === 'far' && farOpen();
     if (!far) S.area = 'near'; else decorOn = false;
     const HP = far ? HERO_FAR : HERO;
     const el = h('div', { class: 'screen v-map' + (decorOn ? ' decor' : '') + (far ? ' v-farbank' : '') });
-    const dull = (3 - Math.min(3, S.colors)) / 3 * 0.5;
+    const dull = (3 - nearN()) / 3 * 0.5;
     const trees = [[30, 318, 'round'], [380, 268, 'pine'], [556, 290, 'round'], [10, 548, 'pine'], [346, 548, 'round'], [716, 548, 'round'], [596, 240, 'pine'], [876, 288, 'pine'], [954, 408, 'round'], [896, 590, 'pine']];
     const blooms = [[120, 430], [250, 470], [420, 470], [590, 440], [700, 520], [300, 600], [150, 690], [610, 690], [420, 640], [50, 620], [760, 400], [960, 520]];
     el.innerHTML = far ? farScene(S) :
-      '<div class="v-sky"></div><div class="v-sun"></div>' + rainbow(S.colors) +
+      '<div class="v-sky"></div><div class="v-sun"></div>' + rainbow(null) +
       '<div class="v-cloud" style="top:60px;animation-duration:70s"></div><div class="v-cloud s" style="top:130px;animation-duration:95s;animation-delay:-40s"></div><div class="v-cloud s" style="top:30px;animation-duration:120s;animation-delay:-80s"></div>' +
       '<div class="v-land" style="filter:grayscale(' + dull.toFixed(2) + ')"><div class="v-gext"></div><svg width="1024" height="720" viewBox="0 0 1024 720">' +
       '<defs><linearGradient id="vg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d4f2cf"/><stop offset="1" stop-color="#b3e3b8"/></linearGradient>' +
@@ -286,9 +327,9 @@
       '<path class="v-flow" d="M886 262 Q808 380 846 480 T776 730" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 70" opacity=".7"/>' +
       blooms.map((b, i) => '<g opacity=".9">' + [0, 72, 144, 216, 288].map(a => '<circle cx="' + (b[0] + 5 * Math.cos(a * Math.PI / 180)).toFixed(1) + '" cy="' + (b[1] + 5 * Math.sin(a * Math.PI / 180)).toFixed(1) + '" r="3.6" fill="' + ['#fff', '#ffd6e0', '#fff3b0'][i % 3] + '"/>').join('') + '<circle cx="' + b[0] + '" cy="' + b[1] + '" r="2.6" fill="#ffd166"/></g>').join('') +
       '</svg>' + trees.map(t => '<div class="v-tree" style="left:' + t[0] + 'px;top:' + t[1] + 'px;z-index:' + (10 + Math.floor((t[1] + 84) / 20)) + ';animation-delay:' + (-(t[0] % 7) * 0.5) + 's">' + Art.tree(t[2], 74) + '</div>').join('') + '</div>' +
-      '<div class="v-far' + (S.colors >= 3 ? ' open' : '') + '">' + (S.colors >= 3 ? '' : '<div class="tag lock" style="left:950px;top:540px">🔒 花园</div><div class="tag lock" style="left:946px;top:650px">🔒 舞台</div>') + '</div>' +
-      (S.colors >= 3 ? '<svg class="v-bridge ok" width="170" height="70" viewBox="0 0 170 70"><path d="M8 56 Q85 14 162 56" fill="none" stroke="#b9794c" stroke-width="22" stroke-linecap="round"/><path d="M8 56 Q85 14 162 56" fill="none" stroke="#e8b88a" stroke-width="12" stroke-linecap="round" stroke-dasharray="10 6"/><path d="M8 40 Q85 -2 162 40" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>'
-        : '<svg class="v-bridge" width="120" height="60" viewBox="0 0 120 60"><path d="M6 44 Q30 22 46 30 M114 44 Q92 22 78 32" fill="none" stroke="#b9794c" stroke-width="14" stroke-linecap="round"/><path d="M14 20 L30 52 M30 20 L14 52" stroke="#ff8a6b" stroke-width="6" stroke-linecap="round"/></svg>') +
+      '<div class="v-far' + (farOpen() ? ' open' : '') + '">' + (farOpen() ? '' : '<div class="tag lock" style="left:950px;top:540px">🔒 花园</div><div class="tag lock" style="left:946px;top:650px">🔒 舞台</div>') + '</div>' +
+      (bridgeOk() ? '<svg class="v-bridge ok" width="170" height="70" viewBox="0 0 170 70"><path d="M8 56 Q85 14 162 56" fill="none" stroke="#b9794c" stroke-width="22" stroke-linecap="round"/><path d="M8 56 Q85 14 162 56" fill="none" stroke="#e8b88a" stroke-width="12" stroke-linecap="round" stroke-dasharray="10 6"/><path d="M8 40 Q85 -2 162 40" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>'
+        : '<svg class="v-bridge" width="120" height="60" viewBox="0 0 120 60"><path d="M6 44 Q30 22 46 30 M114 44 Q92 22 78 32" fill="none" stroke="#b9794c" stroke-width="14" stroke-linecap="round"/><path d="M14 20 L30 52 M30 20 L14 52" stroke="#ff8a6b" stroke-width="6" stroke-linecap="round"/></svg><div class="v-boat">' + BOAT(64) + '</div>') +
       house(150, 334, { wall: '#fff1dc', roof: '#ff8fab', roof2: '#f06a8f', door: '#c98a5a', sign: SIGN.bread, kind: 'bake', chimney: 1, grey: hearts('bear') < 1, lit: hearts('bear') >= 1 }) +
       house(430, 356, { wall: '#fff', roof: '#ffc2d4', roof2: '#ff9dba', door: '#ff8fab', sign: SIGN.home, kind: 'home', lit: 1 }) +
       house(662, 344, { wall: '#f3ecff', roof: '#c8a8ff', roof2: '#a783ee', door: '#8e6fd8', sign: SIGN.craft, kind: 'craft', grey: !here('fox') || hearts('fox') < 1, lit: here('fox') && hearts('fox') >= 1 }) +
@@ -321,7 +362,7 @@
 
     /* 采集点 */
     if (!decorOn) SPOTS.forEach(sp => {
-      if (S.colors < sp.from || (sp.area || 'near') !== S.area) return;
+      if (!spotOpen(sp) || (sp.area || 'near') !== S.area) return;
       const done = S.got[sp.id] === S.day, it = ITEMS[sp.item];
       const b = h('button', { class: 'v-spot' + (done ? ' done' : ''), 'data-spot': sp.id, title: it.n, style: 'left:' + sp.x + 'px;top:' + sp.y + 'px;' + z(sp.y) },
         h('span', { class: 'bush', html: Art.bush(sp.bush, 78) }), done ? null : h('span', { class: 'fruit', html: icon(sp.item, 42) }), done ? null : h('span', { class: 'n' }, '×' + sp.n));
@@ -354,7 +395,11 @@
 
     /* 家、摊位、游乐场 */
     if (!decorOn && !far) {
-      if (S.colors >= 3) land.append(h('button', { class: 'v-cross', 'data-cross': 'far', style: 'left:880px;top:470px', onclick: () => walk('bridge', () => { S.area = 'far'; S.at = 'bridge'; App.save(); sfx.pop(); App.go('map'); }) }, '去对岸 ▸'));
+      land.append(h('button', { class: 'v-cross' + (bridgeOk() ? '' : ' ferry'), 'data-cross': 'far', style: 'left:' + (bridgeOk() ? 880 : 812) + 'px;top:' + (bridgeOk() ? 470 : 574) + 'px', onclick: () => {
+        const go = () => walk('bridge', () => cross('far'));
+        if (farOpen()) { go(); return; }
+        modal('坐小船去对岸？', h('div', { class: 'v-ferry' }, h('div', { class: 'pic', html: BOAT(120) }), h('div', {}, '桥还没修好，可以先坐小船过去。'), h('small', {}, '对岸是三年级下册的内容。这边的朋友会等你回来。')), [['先不去', null, 0], ['坐船去 ▸', () => { S.boat = 1; S.colors = Math.max(3, S.colors); go(); }, 1]]);
+      } }, bridgeOk() ? '去对岸 ▸' : '坐船过河 ▸'));
       land.append(h('button', { class: 'v-hit', 'data-home': '1', style: 'left:350px;top:230px;width:160px;height:130px', onclick: () => walk('home', openHome) }));
       const stallOpen = S.fr.pig.told >= 1;
       land.append(h('button', { class: 'v-stall' + (stallOpen ? '' : ' grey'), 'data-stall': '1', style: 'left:430px;top:540px', html: Art.stall(124), onclick: () => {
@@ -367,10 +412,10 @@
     }
 
     /* 顶栏和按钮 */
-    const act1 = S.colors < 3, dots = COLORS.map((c, i) => '<i class="' + (i >= 3 && act1 ? 'later' : '') + '" style="background:' + (i < S.colors ? c : '#e6e0ea') + '"></i>').join('');
+    const fn = farN(), nn = nearN(), act1 = S.boat ? fn >= 4 || S.focus !== 'far' && nn < 3 : nn < 3, dots = COLORS.map((c, i) => '<i class="' + ((S.boat ? (i >= 3) === act1 : i >= 3 && act1) && !has(i) && fn + nn < 7 ? 'later' : '') + '" style="background:' + (has(i) ? c : '#e6e0ea') + '"></i>').join('');
     el.append(h('div', { class: 'hud' },
       h('div', { class: 'me', 'data-me': '1', title: '换小伙伴、改名字', onclick: () => App.go('pick', { next: 'map' }) }, h('div', { class: 'av', html: bunny({ w: 46, body: false }) }, h('i', { class: 'me-swap' }, '换')), h('div', {}, h('div', { class: 'nm' }, far ? '河对岸' : '彩虹谷'), h('div', { class: 'v-day' }, '☀️ 第 ' + S.day + ' 天'))),
-      h('div', { style: 'display:flex;gap:10px' }, h('div', { class: 'pill', 'data-coins': '1', title: '金币' }, '🪙 ' + S.coins), h('div', { class: 'pill v-bow', title: '找回的颜色', html: dots + '<b>' + (act1 ? '第一幕 ' + S.colors + '/3' : S.colors < 7 ? '第二幕 ' + (S.colors - 3) + '/4' : '彩虹 7/7') + '</b>' }),
+      h('div', { style: 'display:flex;gap:10px' }, h('div', { class: 'pill', 'data-coins': '1', title: '金币' }, '🪙 ' + S.coins), h('div', { class: 'pill v-bow', title: '找回的颜色', html: dots + '<b>' + (fn + nn >= 7 ? '彩虹 7/7' : S.boat ? (act1 ? '彩虹谷 ' + nn + '/3' : '河对岸 ' + fn + '/4') : act1 ? '第一幕 ' + nn + '/3' : '第二幕 ' + fn + '/4') + '</b>' }),
         h('div', { class: 'pill', title: '山谷的漂亮值：越高，小摊来的客人越多' }, '🌷 ' + pretty()))));
     if (!decorOn) {
       const sb = (ic, label, attr, fn, off) => h('button', { class: 'v-sb' + (off ? ' soft' : ''), [attr]: '1', onclick: fn }, h('span', { class: 'i' }, ic), h('span', { class: 't' }, label));
@@ -397,6 +442,12 @@
     /* 故事：谁的心多了一颗，先告诉她得到了什么，再把那段话讲给她听 */
     const timer = setTimeout(() => {
       if (decorOn || stage.querySelector('.veil,.dlgwrap,.v-cele')) return;
+      if (!S.seen.hello && far) {
+        S.seen.hello = 1; App.save();
+        dialog([{ who: 'cat', t: '这里是河对岸。彩虹碎成了七块，这边也没了颜色。' }, { who: 'cat', t: '小桥断了，我们是坐小船过来的。' }, { who: 'bun', t: '我们去敲敲门吧！' },
+          { who: 'cat', t: tx('花园里住着绵绵。先捡点{seed}，再点它，送给它。') }, { who: 'cat', t: '左下角的卡片会告诉你现在该做什么。' }]);
+        return;
+      }
       if (!S.seen.hello) {
         S.seen.hello = 1; App.save();
         dialog([{ who: 'cat', t: '这里就是彩虹谷。彩虹碎成了七块。' }, { who: 'cat', t: '大家没了精神，都躲在家里。' }, { who: 'bun', t: '我们去敲敲门吧！' },
@@ -406,9 +457,9 @@
       for (const id of ORDER) {
         if (!here(id) || areaOf(id) !== S.area) continue;
         const f = S.fr[id], hv = hearts(id), r = RES[id];
-        if (f.told < hv && r.story[f.told + 1]) {
+        if (f.told < hv && storyOf(id, f.told + 1)) {
           const lv = f.told + 1;
-          heartUp(id, lv, () => dialog(r.story[lv], () => { f.told = lv; App.save(); sfx.page && sfx.page(); rerender(); }));
+          heartUp(id, lv, () => dialog(storyOf(id, lv), () => { f.told = lv; App.save(); sfx.page && sfx.page(); rerender(); }));
           return;
         }
         if (f.told < hv) { f.told = hv; App.save(); }
@@ -434,14 +485,14 @@
   /* ── 心愿实现：彩虹补上一段，把奖励一样一样说清楚 ── */
   function celebrate(id, then) {
     const S = App.S, r = RES[id], w = r.wish, c = COLORS[r.color], name = COLOR_NAMES[r.color];
-    const gifts = [{ ic: '<i class="cdot" style="background:' + c + '"></i>', t: name + '色回到了彩虹上', s: S.colors <= 3 ? '第一幕要找回 3 种颜色，已经找回 ' + S.colors + ' 种' : S.colors < 7 ? '第二幕要找回 4 种颜色，已经找回 ' + (S.colors - 3) + ' 种' : '七种颜色全部回来了' }];
+    const gifts = [{ ic: '<i class="cdot" style="background:' + c + '"></i>', t: name + '色回到了彩虹上', s: S.boat ? (total() < 7 ? '七种颜色，已经找回 ' + total() + ' 种' : '七种颜色全部回来了') : S.colors <= 3 ? '第一幕要找回 3 种颜色，已经找回 ' + S.colors + ' 种' : S.colors < 7 ? '第二幕要找回 4 种颜色，已经找回 ' + (S.colors - 3) + ' 种' : '七种颜色全部回来了' }];
     if (w.coins) gifts.push({ ic: '🪙', t: '金币 +' + w.coins, s: '已经放进钱袋，现在有 ' + S.coins });
     if (w.hat) gifts.push({ ic: bunny({ w: 40, body: false, hat: w.hat }), t: '新装扮：' + w.hatName, s: '回家点「换装」就能戴上' });
     if (w.dress) gifts.push({ ic: bunny({ w: 30, dress: w.dress }), t: '新装扮：' + w.dressName, s: '回家点「换装」就能穿上' });
     if (w.acc) gifts.push({ ic: bunny({ w: 40, body: w.acc !== 'glasses', acc: w.acc }), t: '新装扮：' + w.accName, s: '回家点「换装」就能戴上' });
-    (w.opens || []).forEach(o => { const p = o.split('　'), who = ORDER.find(k => o.indexOf(RES[k].n) >= 0 && k !== id) || ''; gifts.push({ ic: who ? Art.res(who, 42) : /月光贝/.test(o) ? icon('shell', 36) : /芦苇纸/.test(o) ? icon('reed', 36) : /星光露/.test(o) ? icon('dew', 36) : /桥/.test(o) ? Art.pic('bridge', 42) : '✨', t: p[0], s: p[1] || '' }); });
+    opensOf(id).forEach(o => { const p = o.split('　'), who = ORDER.find(k => o.indexOf(RES[k].n) >= 0 && k !== id) || ''; gifts.push({ ic: who ? Art.res(who, 42) : /月光贝/.test(o) ? icon('shell', 36) : /芦苇纸/.test(o) ? icon('reed', 36) : /星光露/.test(o) ? icon('dew', 36) : /桥/.test(o) ? Art.pic('bridge', 42) : '✨', t: p[0], s: p[1] || '' }); });
     const el = h('div', { class: 'v-cele' }, h('div', { class: 'burst' }),
-      h('div', { class: 'bow', html: rainbow(S.colors, 560) }),
+      h('div', { class: 'bow', html: rainbow(null, 560) }),
       h('div', { class: 'box' },
         h('div', { class: 'who', html: Art.res(id, 92) + bunny({ w: 84, cls: 'jumper' }) }),
         h('div', { class: 'ttl', style: 'color:' + c }, name + '色回来了！'),
@@ -456,9 +507,9 @@
   function openRes(id) {
     const S = App.S, r = RES[id], f = S.fr[id];
     /* 还有话没说：先讲故事，不管是地图自动弹出的，还是她自己点的 */
-    if (f.told < hearts(id) && r.story[f.told + 1]) {
+    if (f.told < hearts(id) && storyOf(id, f.told + 1)) {
       const lv = f.told + 1;
-      heartUp(id, lv, () => dialog(r.story[lv], () => { f.told = lv; App.save(); sfx.page && sfx.page(); App.go('map'); }));
+      heartUp(id, lv, () => dialog(storyOf(id, lv), () => { f.told = lv; App.save(); sfx.page && sfx.page(); App.go('map'); }));
       return;
     }
     const box = h('div', { class: 'v-card' });
@@ -505,9 +556,9 @@
           App.save(); veilOff(); sfx.star(); App.go('map');
           const block = h('div', { class: 'v-block' }); App.stage.append(block);
           setTimeout(() => block.remove(), 1950);
-          setTimeout(() => celebrate(id, () => dialog(w.after, () => {
-            if (S.colors >= 7 && S.ended < 2) { S.ended = 2; App.save(); ending2(); }
-            else if (S.colors >= 3 && !S.ended) { S.ended = 1; App.save(); ending(); } else App.go('map');
+          setTimeout(() => celebrate(id, () => dialog(afterOf(id), () => {
+            if (total() >= 7 && S.ended < 2) { S.ended = 2; App.save(); ending2(); }
+            else if (S.boat ? farN() >= 4 && !S.ended : S.colors >= 3 && !S.ended) { S.ended = 1; if (S.boat) S.focus = 'near'; App.save(); if (S.boat) endingFar(); else ending(); } else App.go('map');
           })), 1900);
         } }, h('div', { class: 'wt' }, '✨ 心愿：' + w.n, h('small', {}, ok ? '都凑齐了，点这里实现它' : '凑齐下面的东西')), h('div', { class: 'need', html: needHtml(w.need) + (w.cost ? '<span class="chip2 ' + (S.coins >= w.cost ? 'ok' : 'no') + '">🪙<b>' + Math.min(S.coins, w.cost) + '/' + w.cost + '</b></span>' : '') }),
           h('div', { class: 'rw', html: '实现后：<i class="cdot" style="background:' + COLORS[r.color] + '"></i>' + COLOR_NAMES[r.color] + '色回来' + (w.coins ? '　🪙+' + w.coins : '') + (w.hatName ? '　🎩' + w.hatName : '') + (w.dressName ? '　👗' + w.dressName : '') + (w.accName ? '　👜' + w.accName : '') })));
@@ -602,7 +653,7 @@
     const S = App.S, list = h('div', { class: 'v-friends' });
     for (let i = 0; i < 7; i++) {
       const id = ORDER[i], r = id && RES[id], on = r && here(id), known = on ? Object.keys(S.known[id] || {}) : [];
-      list.append(h('div', { class: 'fr' + (on ? '' : ' q') }, h('i', { style: 'background:' + (i < S.colors ? COLORS[i] : '#e9e4ea') }),
+      list.append(h('div', { class: 'fr' + (on ? '' : ' q') }, h('i', { style: 'background:' + (has(i) ? COLORS[i] : '#e9e4ea') }),
         h('span', { class: 'e', html: on ? Art.res(id, 50) : '？' }),
         h('span', { class: 'mid' }, h('span', { class: 'nm' }, on ? r.n : COLOR_NAMES[i] + '色的朋友'), h('span', { class: 'ro' }, on ? (S.fr[id].wish ? '心愿已实现' : hearts(id) >= 3 ? '心愿：' + r.wish.n : r.role) + (areaOf(id) === 'far' ? ' · 河对岸' : '') : i < 3 ? '还没回到山谷' : '在河对岸，还没出来')),
         on ? h('span', { class: 'rt' }, h('span', { class: 'hrow', html: heartRow(hearts(id)) }), h('span', { class: 'kn', html: known.length ? known.map(k => icon(k, 22)).join('') : '<small>还不知道喜欢什么</small>' })) : null));
@@ -639,7 +690,7 @@
     return n >= 2 ? '今天的金币领完了' : '🪙 今天还能领 ' + (2 - n) + ' 次';
   }
   function askSleep() {
-    const S = App.S, left = SPOTS.filter(sp => S.colors >= sp.from && S.got[sp.id] !== S.day).length;
+    const S = App.S, left = SPOTS.filter(sp => spotOpen(sp) && S.got[sp.id] !== S.day).length;
     const canSell = S.fr.pig.told >= 1 && S.stallDay !== S.day && Object.keys(ITEMS).some(k => ITEMS[k].base && have(k) > 0);
     const notes = h('div', { class: 'v-sleepq' }, h('div', {}, '睡一觉，山谷里的东西会重新长出来。'),
       left ? h('div', { class: 'w' }, '🌱 今天还有 ' + left + ' 处没采') : null, canSell ? h('div', { class: 'w' }, '🛍️ 今天还没摆摊') : null);
@@ -657,8 +708,13 @@
   }
   function ending() {
     App.go('map');
-    modal('🌈 第一幕完成', h('div', { class: 'v-end' }, h('div', { class: 'bow', html: rainbow(App.S.colors, 420) }),
+    modal('🌈 第一幕完成', h('div', { class: 'v-end' }, h('div', { class: 'bow', html: rainbow(null, 420) }),
       h('div', {}, '红、橙、黄三种颜色回来了！'), h('div', {}, '小桥修好了，对岸还有四位朋友在等你。'), h('small', {}, '点地图上的「去对岸」，或者左下角的卡片，就能过桥。')), [['好的 ▸', null, 1]], 'lockv');
+  }
+  function endingFar() {
+    App.go('map');
+    modal('🌈 对岸又热闹起来了', h('div', { class: 'v-end' }, h('div', { class: 'bow', html: rainbow(null, 420) }),
+      h('div', {}, '绿、青、蓝、紫四种颜色回来了！'), h('div', {}, '彩虹谷那边还有朋友在等你，去把彩虹补完整吧。'), h('small', {}, '点「坐船去彩虹谷」，或者左下角的卡片，就能过河。')), [['好的 ▸', null, 1]], 'lockv');
   }
   function ending2() {
     App.go('map');
@@ -696,7 +752,7 @@
   function farScene(S) {
     const lit = id => here(id) && hearts(id) >= 1, grey = id => !here(id);
     const trees = [[860, 262, 'pine'], [944, 300, 'round'], [196, 236, 'round'], [404, 236, 'pine'], [960, 560, 'pine'], [30, 600, 'round']];
-    return '<div class="v-sky"></div><div class="v-sun"></div>' + rainbow(S.colors) +
+    return '<div class="v-sky"></div><div class="v-sun"></div>' + rainbow(null) +
       '<div class="v-cloud" style="top:50px;animation-duration:80s"></div><div class="v-cloud s" style="top:120px;animation-duration:110s;animation-delay:-50s"></div>' +
       '<div class="v-land"><div class="v-gext far"></div><svg width="1024" height="720" viewBox="0 0 1024 720"><defs><linearGradient id="fg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9f3d2"/><stop offset="1" stop-color="#b7e6bb"/></linearGradient>' +
       '<linearGradient id="friver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a8e0fb"/><stop offset="1" stop-color="#79c6ee"/></linearGradient></defs>' +
@@ -705,8 +761,8 @@
       '<path class="v-flow" d="M40 250 Q90 400 50 520 T90 730" fill="none" stroke="#e8f8ff" stroke-width="6" stroke-linecap="round" stroke-dasharray="16 46"/>' +
       '<path d="M130 470 Q300 470 520 420 T860 430 M520 420 Q520 520 520 600 M520 600 Q520 650 560 690 M520 600 Q380 610 250 600" fill="none" stroke="#f1e2c4" stroke-width="34" stroke-linecap="round"/>' +
       '<path d="M130 470 Q300 470 520 420 T860 430 M520 420 Q520 520 520 600 M520 600 Q520 650 560 690 M520 600 Q380 610 250 600" fill="none" stroke="#fff6e4" stroke-width="24" stroke-linecap="round"/>' +
-      '<g transform="translate(20 444)"><path d="M0 40 Q60 0 120 40" fill="none" stroke="#b9794c" stroke-width="20" stroke-linecap="round"/><path d="M0 40 Q60 0 120 40" fill="none" stroke="#e8b88a" stroke-width="10" stroke-linecap="round" stroke-dasharray="10 6"/></g>' +
-      FARDECO + '</svg>' + trees.map(t => '<div class="v-tree" style="left:' + t[0] + 'px;top:' + t[1] + 'px;z-index:' + (10 + Math.floor((t[1] + 84) / 20)) + '">' + Art.tree(t[2], 70) + '</div>').join('') + '</div>' +
+      (bridgeOk() ? '<g transform="translate(20 444)"><path d="M0 40 Q60 0 120 40" fill="none" stroke="#b9794c" stroke-width="20" stroke-linecap="round"/><path d="M0 40 Q60 0 120 40" fill="none" stroke="#e8b88a" stroke-width="10" stroke-linecap="round" stroke-dasharray="10 6"/></g>' : '<g transform="translate(20 444)"><path d="M0 40 Q18 24 40 20 M120 40 Q102 24 82 20" fill="none" stroke="#b9794c" stroke-width="16" stroke-linecap="round"/><path d="M0 40 Q18 24 40 20 M120 40 Q102 24 82 20" fill="none" stroke="#e8b88a" stroke-width="7" stroke-linecap="round" stroke-dasharray="8 6"/></g>') +
+      FARDECO + '</svg>' + (bridgeOk() ? '' : '<div class="v-boat far">' + BOAT(70) + '</div>') + trees.map(t => '<div class="v-tree" style="left:' + t[0] + 'px;top:' + t[1] + 'px;z-index:' + (10 + Math.floor((t[1] + 84) / 20)) + '">' + Art.tree(t[2], 70) + '</div>').join('') + '</div>' +
       house(330, 330, { wall: '#eef8ff', roof: '#7fd0f5', roof2: '#48b9e8', door: '#2f8fc8', sign: '<rect x="80" y="46" width="20" height="14" rx="2" fill="#48b9e8"/><path d="M80 47 L90 55 L100 47" fill="none" stroke="#fff" stroke-width="2"/>', chimney: 1, grey: grey('otter'), lit: lit('otter') }) +
       '<div class="v-place2' + (grey('owl') ? ' grey' : '') + '" style="left:600px;top:126px">' + Art.tower(134) + '</div>' +
       '<div class="v-place2' + (grey('sheep') ? ' grey' : '') + '" style="left:180px;top:452px">' + Art.garden(250) + '</div>' +
@@ -715,7 +771,7 @@
   function farTags(land, walk) {
     const S = App.S;
     [['otter', 330, 168], ['owl', 667, 96], ['sheep', 305, 432], ['deer', 785, 470]].forEach(t => land.append(h('div', { class: 'tag' + (here(t[0]) ? '' : ' lock'), style: 'left:' + t[1] + 'px;top:' + t[2] + 'px' }, here(t[0]) ? RES[t[0]].place : '🔒 ' + RES[t[0]].place.slice(-2))));
-    land.append(h('button', { class: 'v-cross back', 'data-cross': 'near', style: 'left:30px;top:540px', onclick: () => walk('bridge', () => { S.area = 'near'; S.at = 'home'; App.save(); sfx.pop(); App.go('map'); }) }, '◂ 回彩虹谷'));
+    land.append(h('button', { class: 'v-cross back', 'data-cross': 'near', style: 'left:30px;top:540px', onclick: () => walk('bridge', () => cross('near')) }, bridgeOk() ? '◂ 回彩虹谷' : '◂ 坐船去彩虹谷'));
   }
   /* 任务卡：朋友在河的另一边，就先过桥再去找他 */
   function goRes(id) {

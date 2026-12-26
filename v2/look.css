@@ -129,3 +129,26 @@ body.turned .v-sb .vi{width:1.65em;height:1.65em}
 /* 名牌下的爱心：手画（背景图，不多占元素） */
 .hrt.v-hrt{display:inline-block;width:1em;height:1em;vertical-align:-.1em;color:transparent!important;text-shadow:none!important;overflow:hidden;background:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22-1%20-1%2034%2034%22%3E%3Cpath%20d%3D%22M16%2027%20C6%2020%203.5%2015%203.5%2011%20a6.2%206.2%200%200%201%2012.5%20-2.6%20a6.2%206.2%200%200%201%2012.5%202.6%20C28.5%2015%2026%2020%2016%2027z%22%20fill%3D%22%23fff%22%20stroke%3D%22%236b4650%22%20stroke-width%3D%222.4%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E") center/100% 100% no-repeat}
 .hrt.v-hrt.on{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22-1%20-1%2034%2034%22%3E%3Cpath%20d%3D%22M16%2027%20C6%2020%203.5%2015%203.5%2011%20a6.2%206.2%200%200%201%2012.5%20-2.6%20a6.2%206.2%200%200%201%2012.5%202.6%20C28.5%2015%2026%2020%2016%2027z%22%20fill%3D%22%23ff6f8f%22%20stroke%3D%22%236b4650%22%20stroke-width%3D%222.4%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+/* 从哪里开始：两张大卡片 */
+.v-where .wh-top{position:absolute;left:50%;top:26px;transform:translateX(-50%);z-index:3;background:linear-gradient(#fff,#fff7fa);border:3px solid #6b4650;border-radius:26px;padding:12px 34px;text-align:center;white-space:nowrap}
+.wh-s{font-size:17px;font-weight:800;color:var(--soft);margin-top:2px}
+.wh-row{position:absolute;left:0;right:0;top:146px;display:flex;gap:34px;justify-content:center;z-index:3}
+.wh-card{position:relative;width:360px;height:540px;border:4px solid #6b4650;border-radius:32px;background:linear-gradient(#fffaf2,#fff);padding:0 0 18px;overflow:hidden;font-family:inherit;color:#6b4650;display:flex;flex-direction:column;align-items:center;cursor:pointer;transition:transform .18s}
+.wh-card:hover{transform:translateY(-6px)}.wh-card:active{transform:translateY(2px)}
+.wh-pic{width:100%;height:182px;display:flex;align-items:flex-end;justify-content:center;background:linear-gradient(#bfe6fb 0 60%,#bfe8bd 60%);border-bottom:3px solid #6b4650;padding-bottom:10px;box-sizing:border-box}
+.wh-card.far .wh-pic{background:linear-gradient(#d6e4ff 0 60%,#c9ecc0 60%)}
+.wh-pic svg{max-height:164px}
+.wh-n{font-size:34px;font-weight:900;margin-top:12px}
+.wh-b{font-size:20px;font-weight:900;color:#fff;background:#ff8fab;border-radius:999px;padding:3px 20px;margin-top:4px}
+.wh-card.far .wh-b{background:#4fb592}
+.wh-who{display:flex;gap:6px;margin-top:14px;height:66px;align-items:flex-end}
+.wh-t{font-size:20px;font-weight:800;margin-top:12px;white-space:nowrap}
+.wh-go{margin-top:auto;font-size:24px;padding:12px 34px}
+body.turned .wh-t{font-size:23px}body.turned .wh-b{font-size:24px}body.turned .wh-s{font-size:22px}body.turned .wh-go{font-size:28px}
+/* 小船 */
+.v-boat{position:absolute;left:806px;top:520px;z-index:36;pointer-events:none}
+.v-boat.far{left:34px;top:478px}
+.v-ferry{text-align:center;font-size:21px;font-weight:800;line-height:1.7}.v-ferry small{color:var(--soft);font-size:17px}
+.v-map:not(.v-farbank) .v-far.open{background:none}
+.wh-card{height:512px}
+.v-cross{white-space:nowrap}

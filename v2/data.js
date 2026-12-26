@@ -92,7 +92,13 @@ window.V = {
         3: [{ who: 'pig', t: '河上的桥断了，对岸的朋友回不来。' }, { who: 'pig', t: '修桥要 80 个金币。再带 1 条{dress}，当作给对岸朋友的见面礼。' }]
       },
       wish: { n: '修好小桥', need: { dress: 1 }, cost: 80, coins: 0, opens: ['小桥通了　对岸还有四位朋友'],
-        after: [{ who: 'pig', t: '桥修好啦！' }, { who: 'cat', t: '彩虹的黄色回来了！' }, { who: 'cat', t: '对岸还有四种颜色，等着我们去找。' }] }
+        after: [{ who: 'pig', t: '桥修好啦！' }, { who: 'cat', t: '彩虹的黄色回来了！' }, { who: 'cat', t: '对岸还有四种颜色，等着我们去找。' }] },
+      /* 先坐船去过对岸的话，换这几句 */
+      boat: {
+        story: { 3: [{ who: 'pig', t: '河上的桥断了，过河只能坐小船。' }, { who: 'pig', t: '修桥要 80 个金币。再带 1 条{dress}，当作给对岸朋友的见面礼。' }] },
+        after: [{ who: 'pig', t: '桥修好啦！' }, { who: 'cat', t: '彩虹的黄色回来了！' }, { who: 'cat', t: '以后过河，不用坐小船啦。' }], opens: ['小桥通了　过河不用坐小船了'],
+        afterAll: [{ who: 'pig', t: '桥修好啦！' }, { who: 'cat', t: '黄色回来了……彩虹完整了！' }, { who: 'bun', t: '七种颜色都回来啦！谢谢大家！' }], opensAll: ['小桥通了　过河不用坐小船了', '彩虹完整了　七种颜色都回来了']
+      }
     },
 
     /* ───── 河对岸（第二幕）───── */
@@ -105,7 +111,8 @@ window.V = {
         3: [{ who: 'sheep', t: '我想办一个花园开放日，请大家来看花。' }, { who: 'sheep', t: '要 2 盆{pot}和 1 束{bouquet}。' }]
       },
       wish: { n: '花园开放日', need: { pot: 2, bouquet: 1 }, coins: 40, hat: 'flower', hatName: '小花环', opens: ['新朋友　邮差波波和河畔邮局', '新材料　河边的芦苇纸'],
-        after: [{ who: 'sheep', t: '花园开门啦！大家快来看！' }, { who: 'cat', t: '看！彩虹的绿色回来了！' }, { who: 'otter', t: '好多花呀…我是邮差波波，邮局又能开门了！' }, { who: 'cat', t: '河边长出了芦苇，能做{reed}。' }] }
+        after: [{ who: 'sheep', t: '花园开门啦！大家快来看！' }, { who: 'cat', t: '看！彩虹的绿色回来了！' }, { who: 'otter', t: '好多花呀…我是邮差波波，邮局又能开门了！' }, { who: 'cat', t: '河边长出了芦苇，能做{reed}。' }] },
+      boat: { story: { 1: [{ who: 'sheep', t: '咩…你是坐小船过来的？' }, { who: 'sheep', t: '大风把篱笆吹倒了，花园都荒了。' }, { who: 'sheep', t: '带 2 包{seed}来，我们先围一块花圃。' }] } }
     },
     otter: {
       n: '波波', e: '🦦', area: 'far', role: '邮差 · 跑得快，记性好', color: 4, from: 4, place: '河畔邮局', x: 452, y: 376, love: ['shell'], like: ['bracelet', 'reed', 'cake'],
@@ -138,7 +145,10 @@ window.V = {
         3: [{ who: 'deer', t: '我想办一场彩虹音乐会，请山谷里所有的朋友来。' }, { who: 'deer', t: '要 2 面{banner}、1 块{cake}和 1 条{ribbon}。' }]
       },
       wish: { n: '彩虹音乐会', need: { banner: 2, cake: 1, ribbon: 1 }, coins: 60, dress: 'tutu', dressName: '芭蕾纱裙', opens: ['彩虹完整了　七种颜色都回来了'],
-        after: [{ who: 'deer', t: '音乐会开始啦！' }, { who: 'cat', t: '紫色回来了……彩虹完整了！' }, { who: 'bun', t: '七种颜色都回来啦！谢谢大家！' }] }
+        after: [{ who: 'deer', t: '音乐会开始啦！' }, { who: 'cat', t: '紫色回来了……彩虹完整了！' }, { who: 'bun', t: '七种颜色都回来啦！谢谢大家！' }] },
+      boat: {
+        after: [{ who: 'deer', t: '音乐会开始啦！' }, { who: 'cat', t: '彩虹的紫色回来了！' }, { who: 'cat', t: '彩虹谷那边，还有朋友在等我们。' }], opens: ['对岸的颜色都回来了　去彩虹谷补完彩虹吧']
+      }
     }
   },
   ORDER: ['bear', 'fox', 'pig', 'sheep', 'otter', 'owl', 'deer'],

@@ -34,7 +34,7 @@ if (typeof window === 'undefined') {
     }
     /* 剧情对话：居民故事、心愿实现后的话，还有写在代码里的几句 */
     const add = l => { if (l && l.t) got.dialogs.push(Voice.norm(l.t)); };
-    Object.values(V.RES).forEach(r => { Object.values(r.story).forEach(ls => (ls || []).forEach(add)); if (r.wish) (r.wish.after || []).forEach(add); });
+    Object.values(V.RES).forEach(r => { Object.values(r.story).forEach(ls => (ls || []).forEach(add)); if (r.wish) (r.wish.after || []).forEach(add); if (r.boat) [...Object.values(r.boat.story || {}), r.boat.after, r.boat.afterAll].forEach(ls => (ls || []).forEach(add)); });
     const src = await fetch('/v2/valley.js').then(r => r.text());
     for (const m of src.matchAll(/who:\s*'\w+',\s*t:\s*(?:tx\()?'([^']*)'/g)) add({ t: m[1].replace(/\{(\w+)\}/g, (_, k) => V.ITEMS[k].n) });
     got.dialogs = [...new Set(got.dialogs.map(t => t.replace(/\{(\w+)\}/g, (_, k) => V.ITEMS[k].n)))];
